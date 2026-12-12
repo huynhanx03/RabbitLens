@@ -72,17 +72,36 @@ export function BindingList({ vhost, resourceName, mode }: BindingListProps) {
       : mode === "to-exchange"
         ? t("bindings.bindingsToExchange")
         : t("bindings.bindingsFromExchange");
+  const actionLabel = mode === "from-exchange" ? t("bindings.bindTo") : t("bindings.bindFrom");
+  const emptyTitleKey =
+    mode === "to-queue"
+      ? "bindings.noBindingsToQueue"
+      : mode === "to-exchange"
+        ? "bindings.noBindingsToExchange"
+        : "bindings.noBindingsFromExchange";
 
   return (
     <section className="space-y-3" aria-label={title}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-base font-semibold tracking-tight">{title}</h2>
         <Button onClick={() => setCreateDialogOpen(true)} size="sm">
-          {mode === "from-exchange" ? t("bindings.bindTo") : t("bindings.bindFrom")}
+          {actionLabel}
         </Button>
       </div>
 
-      <DataTable columns={columns} data={data ?? []} isLoading={isLoading} />
+      <DataTable
+        columns={columns}
+        data={data ?? []}
+        isLoading={isLoading}
+        emptyState={
+          <div className="flex flex-col items-center gap-1 py-2">
+            <span className="font-medium text-foreground">{t(emptyTitleKey)}</span>
+            <span className="text-sm text-muted-foreground">
+              {t("bindings.emptyHint", { action: actionLabel })}
+            </span>
+          </div>
+        }
+      />
 
       <CreateBindingDialog
         vhost={vhost}

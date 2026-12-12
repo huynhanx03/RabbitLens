@@ -42,6 +42,7 @@ describe("TopPage", () => {
     renderWithProviders(<TopPage />);
 
     await waitFor(() => expect(screen.getByText("<0.123.0>")).toBeVisible());
+    expect(screen.getByRole("cell", { name: "Unavailable" })).toBeVisible();
     expect(client.request).toHaveBeenCalledWith(
       "/top/rabbit%40node?row_count=20",
       expect.any(Object),

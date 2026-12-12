@@ -2,9 +2,11 @@ import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Activity, Radio, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ResourceListSearch } from "@/api/pagination-schema";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { PageToolbar } from "@/components/shared/page-toolbar";
@@ -72,6 +74,32 @@ export function StreamConnectionListPage({ search }: Props) {
           </Button>
         }
       />
+      {query.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("streams.connections"),
+              value: query.data.total_count,
+              detail: t("common.total"),
+              icon: <Radio aria-hidden="true" />,
+            },
+            {
+              label: t("common.active"),
+              value: query.data.items.filter((connection) => connection.state === "running").length,
+              detail: t("common.currentPage"),
+              tone: "positive",
+              icon: <Activity aria-hidden="true" />,
+            },
+            {
+              label: t("connections.ssl"),
+              value: query.data.items.filter((connection) => connection.ssl).length,
+              detail: t("common.currentPage"),
+              icon: <ShieldCheck aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState
         isPending={query.isPending}
         isError={query.isError}
@@ -85,6 +113,7 @@ export function StreamConnectionListPage({ search }: Props) {
           columns={columns}
           data={query.data?.items ?? []}
           getRowId={(row) => `${row.vhost}:${row.name}`}
+          rowNavigationColumnId="name"
           onRowClick={(row) =>
             navigate({
               to: "/extensions/streams/connections/$vhost/$name",

@@ -71,7 +71,7 @@ test.describe("Responsive shell archetypes", () => {
       locale: "en",
     });
     await signIn(page, "Overview");
-    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.getByRole("button", { name: "Toggle navigation" }).click();
     await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
   });
 });

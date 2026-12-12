@@ -2,9 +2,11 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import type { SortingState } from "@tanstack/react-table";
-import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Activity, MessagesSquare, Users } from "lucide-react";
 import { Route } from "@/app/routes/_authenticated/channels/index";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { PageToolbar } from "@/components/shared/page-toolbar";
@@ -51,6 +53,33 @@ export function ChannelListPage() {
           ) : undefined
         }
       />
+      {query.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("channels.title"),
+              value: query.data.total_count,
+              detail: t("common.total"),
+              icon: <MessagesSquare aria-hidden="true" />,
+            },
+            {
+              label: t("channels.consumers"),
+              value: rows.reduce((total, channel) => total + channel.consumerCount, 0),
+              detail: t("common.currentPage"),
+              tone: "positive",
+              icon: <Users aria-hidden="true" />,
+            },
+            {
+              label: t("channels.unacknowledged"),
+              value: rows.reduce((total, channel) => total + channel.unacknowledged, 0),
+              detail: t("common.currentPage"),
+              tone: "warning",
+              icon: <Activity aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState error={query.error} isError={query.isError} onRetry={() => query.refetch()}>
         <DataTable
           ariaLabel={t("channels.tableLabel")}
@@ -69,6 +98,17 @@ export function ChannelListPage() {
           onRowClick={(row) =>
             navigate({ to: "/channels/$name", params: { name: row.name }, search })
           }
+          renderRowNavigationLink={(row, content, props) => (
+            <Link
+              to="/channels/$name"
+              params={{ name: row.name }}
+              search={search}
+              className="max-w-full rounded-sm underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              {...props}
+            >
+              {content}
+            </Link>
+          )}
           getRowId={(row) => row.name}
         />
       </AsyncState>

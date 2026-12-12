@@ -3,6 +3,15 @@
 All notable changes are documented here. RabbitLens follows
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-12
+
+### Changed
+
+- Refreshed the overview, navigation, and responsive data views for the current UI.
+- Published Docker images automatically after successful CI runs on `release`.
+
+[1.2.0]: https://github.com/huynhanx03/RabbitLens/releases/tag/v1.2.0
+
 ## [1.1.0] - 2026-09-02
 
 ### Added

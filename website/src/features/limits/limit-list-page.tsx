@@ -3,8 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Trash2 } from "lucide-react";
+import { Gauge, UsersRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable } from "@/components/shared/data-table";
 import { MutationErrorAlert } from "@/components/shared/mutation-error-alert";
@@ -127,6 +129,26 @@ export function LimitListPage() {
           }
         />
         <TabsContent value={scope} className="mt-4">
+          {activeQuery.isSuccess ? (
+            <CollectionSummary
+              label={t("common.summary")}
+              className="mb-4"
+              items={[
+                {
+                  label: t("limits.title"),
+                  value: rows.length,
+                  detail: t("common.total"),
+                  icon: <Gauge aria-hidden="true" />,
+                },
+                {
+                  label: scope === "vhost" ? t("limits.vhostLimits") : t("limits.userLimits"),
+                  value: new Set(rows.map((row) => row.owner)).size,
+                  detail: t("limits.ownersWithLimits"),
+                  icon: <UsersRound aria-hidden="true" />,
+                },
+              ]}
+            />
+          ) : null}
           <AsyncState
             isPending={activeQuery.isPending}
             isError={activeQuery.isError}

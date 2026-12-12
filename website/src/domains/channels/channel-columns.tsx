@@ -1,7 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Link } from "@tanstack/react-router";
 import { StatusBadge } from "@/components/shared/status-badge";
-import { PRODUCT_DEFAULTS } from "@/config/defaults";
 import type { ChannelViewModel } from "./channel-view-model";
 
 type StatusVariant = "success" | "warning" | "error" | "info" | "unknown";
@@ -31,21 +29,9 @@ export function createChannelColumns(t: (key: string) => string): ColumnDef<Chan
       cell: ({ getValue }) => {
         const name = getValue<string>();
         return (
-          <Link
-            to="/channels/$name"
-            params={{ name }}
-            search={{
-              page: 1,
-              pageSize: PRODUCT_DEFAULTS.tables.defaultPageSize,
-              name: "",
-              useRegex: false,
-              sortReverse: false,
-            }}
-            className="block max-w-[28rem] whitespace-normal break-all font-mono text-sm font-medium leading-relaxed text-primary underline-offset-4 hover:underline"
-            title={name}
-          >
+          <span className="block max-w-[28rem] whitespace-normal break-all font-mono text-sm font-medium leading-relaxed text-primary">
             {name}
-          </Link>
+          </span>
         );
       },
     },

@@ -73,6 +73,7 @@ export function PaginationControls({
         <Button
           variant="outline"
           size="sm"
+          className="hidden sm:inline-flex"
           onClick={() => onPageChange(1)}
           disabled={page <= 1}
           aria-label={t("pagination.firstPage")}
@@ -103,6 +104,7 @@ export function PaginationControls({
         <Button
           variant="outline"
           size="sm"
+          className="hidden sm:inline-flex"
           onClick={() => onPageChange(pageCount)}
           disabled={page >= pageCount}
           aria-label={t("pagination.lastPage")}

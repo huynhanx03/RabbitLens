@@ -1,10 +1,37 @@
 import { describe, expect, it, vi } from "vitest";
-import { getMessages, getQueues, getQueue, runQueueAction } from "./queue-api";
+import { deleteQueue, getMessages, getQueues, getQueue, runQueueAction } from "./queue-api";
 import { ManagementApiClient } from "@/api/management-api-client";
 
 describe("queue API", () => {
   const getSession = vi.fn().mockReturnValue({ type: "anonymous" });
   const onUnauthorized = vi.fn();
+
+  it.each([
+    { ifEmpty: true, ifUnused: false, expected: { "if-empty": "true" } },
+    { ifEmpty: false, ifUnused: true, expected: { "if-unused": "true" } },
+    { ifEmpty: true, ifUnused: true, expected: { "if-unused": "true", "if-empty": "true" } },
+  ])(
+    "sends the selected broker deletion guards: $expected",
+    async ({ ifEmpty, ifUnused, expected }) => {
+      const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }));
+      const client = new ManagementApiClient({
+        baseUrl: "http://localhost:15672/api",
+        getSession,
+        timeoutMs: 1000,
+        onUnauthorized,
+        fetcher,
+      });
+
+      await deleteQueue(client, "/", "orders/main", { ifEmpty, ifUnused });
+
+      expect(fetcher).toHaveBeenCalledTimes(1);
+      const [target, init] = fetcher.mock.calls[0]!;
+      const url = new URL(String(target));
+      expect(init?.method).toBe("DELETE");
+      expect(url.pathname).toBe("/api/queues/%2F/orders%2Fmain");
+      expect(Object.fromEntries(url.searchParams)).toEqual(expected);
+    },
+  );
 
   it("builds the correct list URL with search params", async () => {
     const fetcher = vi.fn().mockResolvedValue(

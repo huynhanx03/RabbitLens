@@ -7,6 +7,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
     marker: "federation.js",
     accessPolicy: { requiredAnyTag: ["monitoring", "policymaker"] },
     translationKey: "federation.title",
+    descriptionKey: "federation.statusDescription",
     routePrefix: "/extensions/federation/status",
     navigationGroup: "operations",
     icon: GitFork,
@@ -15,6 +16,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "federation-status",
         translationKey: "federation.statusTitle",
+        descriptionKey: "federation.statusDescription",
         route: "/extensions/federation/status",
         accessPolicy: { requiredAnyTag: ["monitoring", "policymaker"] },
         keywords: ["link", "status"],
@@ -22,6 +24,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "federation-upstreams",
         translationKey: "federation.upstreams",
+        descriptionKey: "federation.upstreamsDescription",
         route: "/extensions/federation/upstreams",
         accessPolicy: { requiredAnyTag: ["policymaker"] },
         keywords: ["upstream", "parameter"],
@@ -33,6 +36,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
     marker: "shovel.js",
     accessPolicy: { requiredAnyTag: ["monitoring", "policymaker"] },
     translationKey: "shovels.title",
+    descriptionKey: "shovels.statusDescription",
     routePrefix: "/extensions/shovels/status",
     navigationGroup: "operations",
     icon: MoveRight,
@@ -41,6 +45,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "shovel-status",
         translationKey: "shovels.statusTitle",
+        descriptionKey: "shovels.statusDescription",
         route: "/extensions/shovels/status",
         accessPolicy: { requiredAnyTag: ["monitoring", "policymaker"] },
         keywords: ["worker", "status"],
@@ -48,6 +53,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "shovel-management",
         translationKey: "shovels.management",
+        descriptionKey: "shovels.managementDescription",
         route: "/extensions/shovels/management",
         accessPolicy: { requiredAnyTag: ["policymaker"] },
         keywords: ["dynamic", "parameter"],
@@ -59,6 +65,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
     marker: "stream.js",
     accessPolicy: { requiredAnyTag: ["monitoring", "policymaker"] },
     translationKey: "streams.title",
+    descriptionKey: "streams.connectionsDescription",
     routePrefix: "/extensions/streams/connections",
     navigationGroup: "operations",
     icon: Waves,
@@ -67,6 +74,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "stream-connections",
         translationKey: "streams.connections",
+        descriptionKey: "streams.connectionsDescription",
         route: "/extensions/streams/connections",
         accessPolicy: { requiredAnyTag: ["monitoring", "policymaker"] },
         keywords: ["connection", "publisher", "consumer"],
@@ -74,6 +82,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "stream-super-streams",
         translationKey: "streams.superStreams",
+        descriptionKey: "streams.superStreamsDescription",
         route: "/extensions/streams/super-streams",
         accessPolicy: { requiredAnyTag: ["policymaker"] },
         keywords: ["super stream", "partition"],
@@ -85,6 +94,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
     marker: "top.js",
     accessPolicy: { requiredAnyTag: ["administrator"] },
     translationKey: "top.title",
+    descriptionKey: "top.description",
     routePrefix: "/extensions/top",
     navigationGroup: "administration",
     icon: Activity,
@@ -93,6 +103,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "top-processes",
         translationKey: "top.processes",
+        descriptionKey: "top.description",
         route: "/extensions/top",
         accessPolicy: { requiredAnyTag: ["administrator"] },
         keywords: ["process", "pid"],
@@ -100,6 +111,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "top-ets",
         translationKey: "top.etsTables",
+        descriptionKey: "top.etsDescription",
         route: "/extensions/top/ets",
         accessPolicy: { requiredAnyTag: ["administrator"] },
         keywords: ["ets", "table"],
@@ -111,6 +123,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
     marker: "tracing.js",
     accessPolicy: { requiredAnyTag: ["administrator"] },
     translationKey: "tracing.title",
+    descriptionKey: "tracing.description",
     routePrefix: "/extensions/tracing",
     navigationGroup: "administration",
     icon: ScanLine,
@@ -119,6 +132,7 @@ export const extensionRegistry: ExtensionDescriptor[] = [
       {
         id: "tracing-traces",
         translationKey: "tracing.traces",
+        descriptionKey: "tracing.description",
         route: "/extensions/tracing",
         accessPolicy: { requiredAnyTag: ["administrator"] },
         keywords: ["trace", "log", "file"],

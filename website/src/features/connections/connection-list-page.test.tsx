@@ -59,6 +59,19 @@ describe("ConnectionListPage", () => {
     expect(screen.getAllByText("TLS").length).toBeGreaterThan(0);
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Refresh" })).toBeVisible();
+
+    const summary = screen.getByRole("group", { name: /At a glance|Tổng quan nhanh/ });
+    expect(within(summary).getByText("3", { exact: true })).toBeInTheDocument();
+    expect(within(summary).getByText("2", { exact: true })).toBeInTheDocument();
+    expect(within(summary).getByText("1", { exact: true })).toBeInTheDocument();
+  });
+
+  it("announces that the connections table is loading", () => {
+    mockClient.request.mockImplementation(() => new Promise(() => {}));
+
+    renderWithProviders(<ConnectionListPage />);
+
+    expect(screen.getByRole("status", { name: "Loading" })).toBeVisible();
   });
 
   it("handles empty results gracefully", async () => {

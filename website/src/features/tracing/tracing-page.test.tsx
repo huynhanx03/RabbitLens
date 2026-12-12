@@ -38,6 +38,7 @@ describe("TracingPage", () => {
     expect(client.requestVoid).not.toHaveBeenCalled();
 
     const dialog = screen.getByRole("alertdialog", { name: "Stop trace" });
+    expect(dialog).toHaveTextContent("audit");
     await userEvent.click(within(dialog).getByRole("button", { name: "Stop trace" }));
 
     await waitFor(() =>
@@ -56,6 +57,7 @@ describe("TracingPage", () => {
     await userEvent.click(screen.getByRole("button", { name: "Delete trace file audit.log" }));
 
     const dialog = screen.getByRole("alertdialog", { name: "Delete trace file" });
+    expect(dialog).toHaveTextContent("audit.log");
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete trace file" }));
 
     await waitFor(() =>

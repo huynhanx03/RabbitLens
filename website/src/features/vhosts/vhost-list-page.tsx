@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { Activity, CircleStop, Server } from "lucide-react";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { useVhosts } from "@/domains/admin/vhosts/vhost-query";
 import { DataTable } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -23,6 +25,10 @@ import type { VhostResponse } from "@/domains/admin/vhosts/vhost-schema";
 import { AsyncState } from "@/components/shared/async-state";
 import { PageToolbar } from "@/components/shared/page-toolbar";
 
+function isVhostRunning(vhost: VhostResponse) {
+  return Object.values(vhost.cluster_state ?? {}).some((state) => state === "running");
+}
+
 export function VhostListPage() {
   const { t } = useTranslation();
   const context = useRouteContext({ from: "/_authenticated/admin/vhosts/" });
@@ -44,6 +50,8 @@ export function VhostListPage() {
     );
 
   const filteredVhosts = vhosts.filter((v) => v.name.toLowerCase().includes(filter.toLowerCase()));
+  const runningCount = filteredVhosts.filter(isVhostRunning).length;
+  const stoppedCount = filteredVhosts.length - runningCount;
 
   const columns: ColumnDef<VhostResponse>[] = [
     {
@@ -68,8 +76,7 @@ export function VhostListPage() {
       id: "cluster_state",
       header: t("vhosts.clusterState"),
       cell: ({ row }) => {
-        const states = row.original.cluster_state || {};
-        const isRunning = Object.values(states).some((s) => s === "running");
+        const isRunning = isVhostRunning(row.original);
         return (
           <StatusBadge variant={isRunning ? "success" : "error"}>
             {isRunning ? "running" : "stopped"}
@@ -80,7 +87,30 @@ export function VhostListPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      <CollectionSummary
+        label={t("common.summary")}
+        items={[
+          {
+            label: t("vhosts.title"),
+            value: filteredVhosts.length,
+            detail: t("common.total"),
+            icon: <Server aria-hidden="true" />,
+          },
+          {
+            label: t("common.active"),
+            value: runningCount,
+            tone: "positive",
+            icon: <Activity aria-hidden="true" />,
+          },
+          {
+            label: t("common.attention"),
+            value: stoppedCount,
+            tone: stoppedCount > 0 ? "warning" : "neutral",
+            icon: <CircleStop aria-hidden="true" />,
+          },
+        ]}
+      />
       <PageToolbar
         ariaLabel={t("vhosts.filter")}
         primary={

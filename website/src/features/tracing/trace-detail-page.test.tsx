@@ -32,4 +32,18 @@ describe("TraceDetailPage", () => {
       expect.any(Object),
     );
   });
+
+  it("shows an unavailable state when the trace queue has no details", async () => {
+    client.request.mockResolvedValue({
+      vhost: "/",
+      name: "audit",
+      format: "json",
+      pattern: "publish.#",
+      queue: {},
+    });
+
+    renderWithProviders(<TraceDetailPage node="rabbit@node" vhost="/" name="audit" />);
+
+    await waitFor(() => expect(screen.getByText("Queue details are unavailable.")).toBeVisible());
+  });
 });

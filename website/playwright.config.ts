@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: [["html", { open: "never" }]],
   use: {
-    baseURL: "http://127.0.0.1:4173",
+    baseURL: process.env.RABBITLENS_REVIEW_BASE_URL ?? "http://127.0.0.1:4173",
     screenshot: "only-on-failure",
     trace: "on-first-retry",
   },

@@ -81,6 +81,19 @@ behind HTTPS in production and keep the raw RabbitMQ Management port private whe
 possible. See [the deployment guide](deploy/README.md) for updates, rollback, and
 network examples.
 
+## Releases
+
+After CI passes on `release`, RabbitLens automatically creates a versioned release and
+publishes a multi-architecture image to GHCR. `feat:` / `feature:` commits bump the
+minor version, `BREAKING CHANGE` bumps the major version, and other merges bump patch.
+
+```sh
+docker pull ghcr.io/huynhanx03/rabbitlens:latest
+```
+
+Pin a specific version, such as `1.2.0`, for production deployments.
+See the [changelog](CHANGELOG.md) for release history.
+
 ## Development
 
 Requirements: Node.js 22+, npm, Docker, and Docker Compose.
@@ -112,7 +125,7 @@ Every pull request runs a clear set of independent gates after validation:
 - **Build** — production build, bundle budgets, and dependency audit.
 - **Browser** — end-to-end, accessibility, responsive, performance, and artifact-secret tests.
 
-Parity against a pinned RabbitMQ Management UI source runs on `main` and on manual
+Parity against a pinned RabbitMQ Management UI source runs on `main`, `release`, and manual
 dispatches. This keeps pull requests quick without losing an authoritative
 compatibility check.
 

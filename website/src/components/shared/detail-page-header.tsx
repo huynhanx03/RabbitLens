@@ -21,7 +21,7 @@ export function DetailPageHeader({
   className,
 }: DetailPageHeaderProps) {
   return (
-    <header className={cn("rounded-2xl border bg-card p-4 shadow-sm sm:p-5", className)}>
+    <header className={cn("rl-detail-header border p-4 sm:p-5", className)}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           {backAction ? <div className="shrink-0">{backAction}</div> : null}

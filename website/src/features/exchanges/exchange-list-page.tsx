@@ -1,9 +1,11 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Boxes, GitBranch, ShieldCheck } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
 
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { PageToolbar } from "@/components/shared/page-toolbar";
@@ -24,6 +26,10 @@ import { Route } from "@/app/routes/_authenticated/exchanges/index";
 type ExchangeListPageProps = {
   search: ResourceListSearch;
 };
+
+function getExchangeRouteName(exchange: ExchangeViewModel): string {
+  return exchange.name === "(AMQP default)" ? "_default_" : exchange.name;
+}
 
 export function ExchangeListPage({ search }: ExchangeListPageProps) {
   const { t } = useTranslation();
@@ -72,6 +78,33 @@ export function ExchangeListPage({ search }: ExchangeListPageProps) {
 
       <CreateExchangeDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} vhost="/" />
 
+      {data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("exchanges.title"),
+              value: data.total_count,
+              detail: t("common.total"),
+              icon: <Boxes aria-hidden="true" />,
+            },
+            {
+              label: t("exchanges.durable"),
+              value: rows.filter((exchange) => exchange.durable).length,
+              detail: t("common.currentPage"),
+              tone: "positive",
+              icon: <ShieldCheck aria-hidden="true" />,
+            },
+            {
+              label: t("exchanges.type"),
+              value: new Set(rows.map((exchange) => exchange.type)).size,
+              detail: t("common.currentPage"),
+              icon: <GitBranch aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
+
       <DataTable
         columns={columns}
         data={rows}
@@ -90,12 +123,22 @@ export function ExchangeListPage({ search }: ExchangeListPageProps) {
           }
         }}
         onRowClick={(row) => {
-          const rawName = row.name === "(AMQP default)" ? "_default_" : row.name;
           navigate({
             to: "/exchanges/$vhost/$name",
-            params: { vhost: row.vhost, name: rawName },
+            params: { vhost: row.vhost, name: getExchangeRouteName(row) },
           });
         }}
+        rowNavigationColumnId="name"
+        renderRowNavigationLink={(row, content, props) => (
+          <Link
+            to="/exchanges/$vhost/$name"
+            params={{ vhost: row.vhost, name: getExchangeRouteName(row) }}
+            className="max-w-full rounded-sm underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            {...props}
+          >
+            {content}
+          </Link>
+        )}
         // Composite key since names can overlap across vhosts
         getRowId={(row) => `${row.vhost}/${row.name}`}
       />

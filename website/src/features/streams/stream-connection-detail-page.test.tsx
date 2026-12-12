@@ -44,15 +44,15 @@ describe("StreamConnectionDetailPage", () => {
     });
   });
 
-  it("renders connection state, TLS and raw publisher/consumer diagnostics", async () => {
+  it("renders connection state, TLS and publisher/consumer diagnostics", async () => {
     renderWithProviders(<StreamConnectionDetailPage vhost="/" name="stream-1" />);
 
     await waitFor(() => expect(screen.getByText("rabbit@a")).toBeVisible());
     expect(screen.getByRole("heading", { name: "stream-1" })).toBeVisible();
     expect(screen.getAllByText("running")).toHaveLength(2);
-    expect(screen.getAllByText("TLS")).toHaveLength(2);
+    expect(screen.getAllByText("TLS")[0].parentElement).toHaveTextContent("TLS encryption enabled");
     expect(screen.getByText("rabbitmq-stream-client")).toBeVisible();
-    expect(screen.getByText("orders-consumer")).toBeVisible();
+    expect(screen.getAllByText("orders-consumer")).toHaveLength(2);
   });
 
   it("keeps non-running stream connections visible without inventing TLS metadata", async () => {
@@ -61,8 +61,10 @@ describe("StreamConnectionDetailPage", () => {
     renderWithProviders(<StreamConnectionDetailPage vhost="/" name="stream-1" />);
 
     expect((await screen.findAllByText("blocked"))[0]).toBeVisible();
-    expect(screen.getByText("TLS")).toBeVisible();
-    expect(screen.getByText("Unavailable")).toBeVisible();
+    expect(screen.getAllByText("TLS")[0].parentElement).toHaveTextContent(
+      "TLS encryption disabled",
+    );
+    expect(screen.queryByText("Unavailable")).not.toBeInTheDocument();
     expect(document.querySelector("a[aria-label='Back']")).toHaveAttribute(
       "to",
       "/extensions/streams/connections",
@@ -99,5 +101,29 @@ describe("StreamConnectionDetailPage", () => {
       ).toHaveLength(2),
     );
     expect(screen.getByText("rabbit@a")).toBeVisible();
+  });
+
+  it("explains when stream client properties and activity details are empty", async () => {
+    client.request.mockImplementation((path: string) => {
+      if (path === "/stream/connections/%2F/stream-1") {
+        return Promise.resolve({
+          name: "stream-1",
+          vhost: "/",
+          state: "running",
+          protocol: "stream",
+        });
+      }
+      if (path.endsWith("/publishers") || path.endsWith("/consumers")) {
+        return Promise.resolve([]);
+      }
+      return Promise.reject(new Error(`Unexpected request: ${path}`));
+    });
+    renderWithProviders(<StreamConnectionDetailPage vhost="/" name="stream-1" />);
+
+    expect(await screen.findByText("No client properties were reported.")).toBeVisible();
+    expect(screen.getByText("No stream publishers.")).toBeVisible();
+    expect(screen.getByText("No stream consumers.")).toBeVisible();
+    expect(screen.getAllByText("TLS")[0].parentElement).toHaveTextContent("Unavailable");
+    expect(screen.queryByText("[]")).not.toBeInTheDocument();
   });
 });

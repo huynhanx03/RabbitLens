@@ -63,7 +63,7 @@ describe("FederationUpstreamListPage", () => {
     expect(screen.queryByText("secret")).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Delete remote" }));
-    expect(screen.getByText("Are you sure you want to delete this upstream?")).toBeVisible();
+    expect(screen.getByRole("alertdialog")).toHaveTextContent("remote");
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(removeMutate).toHaveBeenCalledWith(

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { waitFor } from "@testing-library/dom";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,8 +13,17 @@ vi.mock("@tanstack/react-router", async () => {
   const actual = await vi.importActual("@tanstack/react-router");
   return {
     ...actual,
-    Link: ({ children, params }: { children: React.ReactNode; params: { name: string } }) => (
-      <a href={`/channels/${encodeURIComponent(params.name)}`}>{children}</a>
+    Link: ({
+      children,
+      params,
+      ...props
+    }: {
+      children: React.ReactNode;
+      params: { name: string };
+    } & React.ComponentProps<"a">) => (
+      <a href={`/channels/${encodeURIComponent(params.name)}`} {...props}>
+        {children}
+      </a>
     ),
     useRouteContext: () => ({ apiClient: mockClient }),
     useNavigate: () => navigate,
@@ -41,7 +50,16 @@ describe("ChannelListPage", () => {
       expect(screen.getByText(mockPaginatedChannels.items[0].name)).toBeVisible(),
     );
     expect(screen.getByRole("table", { name: "RabbitMQ channels" })).toBeVisible();
+    expect(
+      screen.getByRole("link", {
+        name: `Open details for ${mockPaginatedChannels.items[0].name}`,
+      }),
+    ).toBeVisible();
     expect(screen.getByText("1 channel")).toBeVisible();
+
+    const summary = screen.getByRole("group", { name: /At a glance|Tổng quan nhanh/ });
+    expect(within(summary).getByText("15", { exact: true })).toBeInTheDocument();
+    expect(within(summary).getByText("2", { exact: true })).toBeInTheDocument();
   });
 
   it("writes filter and sort state to the route, then opens the clicked channel row", async () => {
