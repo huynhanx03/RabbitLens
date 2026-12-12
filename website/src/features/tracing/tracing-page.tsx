@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Activity, FileText, Server } from "lucide-react";
 import { Download, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable } from "@/components/shared/data-table";
 import { MutationErrorAlert } from "@/components/shared/mutation-error-alert";
@@ -196,6 +198,30 @@ export function TracingPage() {
           </Button>
         }
       />
+      {node && traces.isSuccess && files.isSuccess ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          density="compact"
+          items={[
+            {
+              label: t("tracing.node"),
+              value: node,
+              icon: <Server aria-hidden="true" />,
+            },
+            {
+              label: t("tracing.activeTraces"),
+              value: traces.data.length,
+              tone: traces.data.length > 0 ? "warning" : "neutral",
+              icon: <Activity aria-hidden="true" />,
+            },
+            {
+              label: t("tracing.logFiles"),
+              value: files.data.length,
+              icon: <FileText aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <Tabs defaultValue="traces">
         <TabsList>
           <TabsTrigger value="traces">{t("tracing.traces")}</TabsTrigger>
@@ -212,6 +238,8 @@ export function TracingPage() {
             }}
             isEmpty={!traces.isPending && traces.data?.length === 0}
             emptyTitle={t("tracing.emptyTraces")}
+            emptyDescription={t("tracing.emptyTracesDescription")}
+            emptyIcon={<Activity aria-hidden="true" />}
           >
             <DataTable
               ariaLabel={t("tracing.traces")}
@@ -232,6 +260,8 @@ export function TracingPage() {
             }}
             isEmpty={!files.isPending && files.data?.length === 0}
             emptyTitle={t("tracing.emptyFiles")}
+            emptyDescription={t("tracing.emptyFilesDescription")}
+            emptyIcon={<FileText aria-hidden="true" />}
           >
             <DataTable
               ariaLabel={t("tracing.logFiles")}
@@ -268,7 +298,7 @@ export function TracingPage() {
         open={traceToDelete !== null}
         onOpenChange={(open) => !open && setTraceToDelete(null)}
         title={t("tracing.stopTrace")}
-        description={t("tracing.deleteTraceConfirm")}
+        description={t("tracing.deleteTraceConfirm", { name: traceToDelete?.name })}
         confirmText={t("tracing.stopTrace")}
         isConfirming={deleteTraceMutation.isPending}
         error={deleteTraceMutation.error}
@@ -281,8 +311,9 @@ export function TracingPage() {
         open={fileToDelete !== null}
         onOpenChange={(open) => !open && setFileToDelete(null)}
         title={t("tracing.deleteFile")}
-        description={t("tracing.deleteFileConfirm")}
+        description={t("tracing.deleteFileConfirm", { name: fileToDelete?.name })}
         confirmText={t("tracing.deleteFile")}
+        variant="destructive"
         isConfirming={deleteFileMutation.isPending}
         error={deleteFileMutation.error}
         onConfirm={() =>

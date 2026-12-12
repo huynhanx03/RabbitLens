@@ -84,6 +84,8 @@ describe("AppShell", () => {
     ).toBeVisible();
     expect(screen.getByRole("button", { name: "Go to…" })).toBeVisible();
     expect(screen.getByText("OverviewPage")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
+    expect(screen.getByText("Cluster health and workload at a glance.")).toBeVisible();
     expect(screen.getByRole("link", { name: "Virtual Hosts" })).toBeVisible();
     expect(screen.getByRole("banner")).toHaveClass("rl-topbar");
     expect(
@@ -110,6 +112,17 @@ describe("AppShell", () => {
       name: "Primary navigation",
     });
     expect(screen.getAllByRole("link", { name: "Overview" })).toHaveLength(1);
+  });
+
+  it("collapses the desktop navigation from the top bar", async () => {
+    const user = userEvent.setup();
+    setup(["administrator"]);
+    const navigation = await screen.findByRole("navigation", { name: "Primary navigation" });
+    const sidebar = navigation.closest("[data-slot='sidebar']");
+
+    expect(sidebar).toHaveAttribute("data-state", "expanded");
+    await user.click(screen.getByRole("button", { name: /navigation/i }));
+    await waitFor(() => expect(sidebar).toHaveAttribute("data-state", "collapsed"));
   });
 
   it("returns to login after signing out", async () => {
@@ -152,5 +165,28 @@ describe("AppShell", () => {
     await waitFor(() => {
       expect(screen.getByRole("link", { name: /^Federation$/ })).toBeInTheDocument();
     });
+  });
+
+  it("keeps core navigation available and retries extension discovery after failure", async () => {
+    const user = userEvent.setup();
+    let attempts = 0;
+    server.use(
+      http.get("http://localhost/api/extensions", () => {
+        attempts += 1;
+        return attempts === 1
+          ? HttpResponse.json({ error: "unavailable" }, { status: 503 })
+          : HttpResponse.json([{ javascript_src: "federation.js" }]);
+      }),
+    );
+    setup(["administrator"]);
+
+    expect(await screen.findByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Overview" })).toBeVisible();
+    expect(screen.getByRole("alert")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("link", { name: /^Federation$/ })).toBeVisible();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(attempts).toBe(2);
   });
 });

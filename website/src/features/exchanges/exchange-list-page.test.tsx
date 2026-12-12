@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import userEvent from "@testing-library/user-event";
 import { ExchangeListPage } from "./exchange-list-page";
 import { mockPaginatedExchanges } from "@/test/fixtures/exchanges";
 
@@ -15,6 +14,17 @@ vi.mock("@tanstack/react-router", async () => {
   const actual = await vi.importActual("@tanstack/react-router");
   return {
     ...actual,
+    Link: ({
+      children,
+      params,
+    }: {
+      children: React.ReactNode;
+      params: { vhost: string; name: string };
+    }) => (
+      <a href={`/exchanges/${encodeURIComponent(params.vhost)}/${encodeURIComponent(params.name)}`}>
+        {children}
+      </a>
+    ),
     useRouteContext: () => ({
       apiClient: mockClient,
     }),
@@ -73,8 +83,7 @@ describe("ExchangeListPage", () => {
     expect(screen.getByText("I")).toBeInTheDocument();
   });
 
-  it("maps the default exchange row to the safe route sentinel", async () => {
-    const user = userEvent.setup();
+  it("maps the default exchange row to a native link with the safe route sentinel", async () => {
     mockClient.request.mockImplementation(async (path: string) =>
       path === "/overview" ? { rates_mode: "detailed" } : mockPaginatedExchanges,
     );
@@ -86,11 +95,9 @@ describe("ExchangeListPage", () => {
     );
 
     await screen.findByText("(AMQP default)");
-    await user.click(screen.getByText("(AMQP default)"));
-
-    expect(navigate).toHaveBeenCalledWith({
-      to: "/exchanges/$vhost/$name",
-      params: { vhost: "/", name: "_default_" },
-    });
+    expect(await screen.findByRole("link", { name: "(AMQP default)" })).toHaveAttribute(
+      "href",
+      "/exchanges/%2F/_default_",
+    );
   });
 });

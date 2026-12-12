@@ -1,5 +1,7 @@
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import { ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { useUsers } from "@/domains/admin/users/user-query";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { Button } from "@/components/ui/button";
@@ -44,6 +46,10 @@ export function UserListPage() {
     );
 
   const filteredUsers = users.filter((u) => u.name.toLowerCase().includes(filter.toLowerCase()));
+  const administratorCount = filteredUsers.filter((user) =>
+    user.tags?.includes("administrator"),
+  ).length;
+  const monitoringCount = filteredUsers.filter((user) => user.tags?.includes("monitoring")).length;
 
   const columns: ColumnDef<UserResponse>[] = [
     {
@@ -72,7 +78,29 @@ export function UserListPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      <CollectionSummary
+        label={t("common.summary")}
+        items={[
+          {
+            label: t("users.title"),
+            value: filteredUsers.length,
+            detail: t("common.total"),
+            icon: <UsersRound aria-hidden="true" />,
+          },
+          {
+            label: t("users.administratorAccounts"),
+            value: administratorCount,
+            tone: administratorCount > 0 ? "positive" : "neutral",
+            icon: <ShieldCheck aria-hidden="true" />,
+          },
+          {
+            label: t("users.monitoringAccounts"),
+            value: monitoringCount,
+            icon: <UserRound aria-hidden="true" />,
+          },
+        ]}
+      />
       <PageToolbar
         ariaLabel={t("users.filter")}
         primary={

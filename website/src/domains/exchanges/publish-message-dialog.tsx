@@ -132,7 +132,9 @@ export function PublishMessageDialog({
 
         <MutationErrorAlert error={publishMutation.error} />
         {publishResult && (
-          <div className="rounded border bg-muted p-3 text-sm">{publishResult}</div>
+          <div role="status" aria-live="polite" className="rounded border bg-muted p-3 text-sm">
+            {publishResult}
+          </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">

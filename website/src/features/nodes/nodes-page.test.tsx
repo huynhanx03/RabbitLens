@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { renderWithProviders } from "@/test/render";
 import { NodesPage } from "./nodes-page";
 import { server } from "@/test/server";
@@ -63,5 +63,14 @@ describe("NodesPage", () => {
     // Verify types
     expect(screen.getByText("disc")).toBeInTheDocument();
     expect(screen.getByText("ram")).toBeInTheDocument();
+
+    const summary = await screen.findByRole("group", {
+      name: /Node health summary|Tổng quan sức khỏe node/,
+    });
+    expect(within(summary).getByText(/Total nodes|Tổng số node/)).toBeInTheDocument();
+    expect(within(summary).getByText(/Running|Đang chạy/)).toBeInTheDocument();
+    expect(within(summary).getByText(/Stopped|Đã dừng/)).toBeInTheDocument();
+    expect(within(summary).getByText("2", { exact: true })).toBeInTheDocument();
+    expect(within(summary).getAllByText("1", { exact: true })).toHaveLength(2);
   });
 });

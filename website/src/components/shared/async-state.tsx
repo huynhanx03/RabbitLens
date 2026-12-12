@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PackageOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ApiError, type ApiErrorKind } from "@/api/api-error";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -18,6 +19,7 @@ type AsyncStateProps = {
   emptyTitle?: ReactNode;
   emptyDescription?: ReactNode;
   emptyAction?: ReactNode;
+  emptyIcon?: ReactNode;
   notFoundAction?: ReactNode;
 };
 
@@ -59,6 +61,7 @@ export function AsyncState({
   emptyTitle,
   emptyDescription,
   emptyAction,
+  emptyIcon,
   notFoundAction,
 }: AsyncStateProps) {
   const { t } = useTranslation();
@@ -134,10 +137,17 @@ export function AsyncState({
 
   if (isEmpty) {
     return (
-      <div className="rounded-xl border border-dashed bg-muted/20 p-8 text-center">
-        <p className="font-medium text-foreground">{emptyTitle ?? t("common.noData")}</p>
+      <div className="rl-empty-state flex flex-col items-center rounded-xl border border-dashed px-6 py-10 text-center sm:py-12">
+        <span aria-hidden="true" className="rl-empty-state-icon [&_svg]:size-5">
+          {emptyIcon ?? <PackageOpen />}
+        </span>
+        <p className="mt-4 text-base font-semibold text-foreground">
+          {emptyTitle ?? t("common.noData")}
+        </p>
         {emptyDescription ? (
-          <p className="mt-1 text-sm text-muted-foreground">{emptyDescription}</p>
+          <p className="mt-1 max-w-lg text-sm leading-6 text-muted-foreground">
+            {emptyDescription}
+          </p>
         ) : null}
         {emptyAction ? <div className="mt-4 flex justify-center">{emptyAction}</div> : null}
       </div>

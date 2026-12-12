@@ -46,7 +46,12 @@ export function QueueConfigurationSection({ queue }: { queue: Queue }) {
               value: formatBoolean(queue.exclusive, t("common.yes"), t("common.no")),
             },
             { label: t("queues.arguments"), value: renderedArguments },
-            { label: t("queues.node"), value: queue.node, monospace: true },
+            {
+              label: t("queues.node"),
+              value: queue.node,
+              monospace: true,
+              className: "xl:col-span-2",
+            },
           ]}
         />
       </div>

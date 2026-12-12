@@ -41,6 +41,20 @@ describe("SuperStreamPage", () => {
     );
   });
 
+  it("previews the selected virtual host, name, and partition strategy", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SuperStreamPage />);
+
+    await user.type(screen.getByLabelText("Name"), "orders");
+    await user.click(screen.getByRole("combobox", { name: "Virtual Hosts" }));
+    await user.click(screen.getByRole("option", { name: "analytics" }));
+
+    const preview = await screen.findByRole("complementary", { name: "Configuration preview" });
+    expect(preview).toHaveTextContent("analytics");
+    expect(preview).toHaveTextContent("orders");
+    expect(preview).toHaveTextContent("Partitions");
+  });
+
   it("does not submit malformed arguments JSON", async () => {
     renderWithProviders(<SuperStreamPage />);
 

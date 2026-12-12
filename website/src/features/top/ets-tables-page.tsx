@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
+import { Boxes, Cpu, Layers3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { PageToolbar } from "@/components/shared/page-toolbar";
 import { Button } from "@/components/ui/button";
@@ -72,6 +74,33 @@ export function EtsTablesPage() {
           </Button>
         }
       />
+      {query.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("top.etsTables"),
+              value: query.data.ets_tables.length,
+              detail: t("common.currentPage"),
+              icon: <Boxes aria-hidden="true" />,
+            },
+            {
+              label: t("top.memory"),
+              value: formatBytes(
+                query.data.ets_tables.reduce((total, table) => total + table.memory, 0),
+              ),
+              detail: t("common.currentPage"),
+              icon: <Cpu aria-hidden="true" />,
+            },
+            {
+              label: t("top.size"),
+              value: query.data.ets_tables.reduce((total, table) => total + table.size, 0),
+              detail: t("common.currentPage"),
+              icon: <Layers3 aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState
         isPending={nodesQuery.isPending || query.isPending}
         isError={nodesQuery.isError || query.isError}

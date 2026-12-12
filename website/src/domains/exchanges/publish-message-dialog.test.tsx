@@ -45,7 +45,7 @@ describe("PublishMessageDialog", () => {
     const callbacks = mutate.mock.calls[0]?.[1] as
       { onSuccess?: (result: { routed: boolean }) => void } | undefined;
     callbacks?.onSuccess?.({ routed: true });
-    await waitFor(() => expect(screen.getByText("Message published")).toBeVisible());
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Message published"));
   });
 
   it("warns when publishing does not route to a queue", async () => {
@@ -58,7 +58,7 @@ describe("PublishMessageDialog", () => {
     callbacks?.onSuccess?.({ routed: false });
 
     await waitFor(() =>
-      expect(screen.getByText("Publish error (no matching queues)")).toBeVisible(),
+      expect(screen.getByRole("status")).toHaveTextContent("Publish error (no matching queues)"),
     );
   });
 

@@ -108,7 +108,7 @@ export function LoginForm() {
       </div>
 
       <section className="relative z-10 w-full max-w-md">
-        <Card className="w-full rounded-3xl border-border/70 bg-card/92 shadow-2xl shadow-black/35 backdrop-blur-md animate-animated animate-fadeInUp">
+        <Card className="rl-login-card w-full animate-animated animate-fadeInUp">
           <CardHeader className="space-y-4 px-6 pb-2 pt-8 text-center sm:px-9 sm:pt-9">
             <div className="flex justify-center">
               <AppBrand />

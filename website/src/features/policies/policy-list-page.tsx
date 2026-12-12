@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { FileText, Layers3 } from "lucide-react";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePermissionDecision } from "@/auth/permissions/permission-gate";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
@@ -50,7 +52,7 @@ export function PolicyListPage() {
   };
 
   const columnsFor = (kind: PolicyKind): ColumnDef<PolicyResponse>[] => [
-    { accessorKey: "vhost", header: t("vhosts.name") },
+    { accessorKey: "vhost", header: t("common.virtualHost") },
     { accessorKey: "name", header: t("policies.name") },
     { accessorKey: "pattern", header: t("policies.pattern") },
     { accessorKey: "apply-to", header: t("policies.applyTo") },
@@ -96,6 +98,26 @@ export function PolicyListPage() {
     const rows = filterRows(query.data);
     return (
       <div>
+        {query.isSuccess ? (
+          <CollectionSummary
+            label={t("common.summary")}
+            className="mb-4"
+            items={[
+              {
+                label: t(kind === "operator" ? "policies.operatorPolicies" : "policies.title"),
+                value: rows.length,
+                detail: t("common.total"),
+                icon: <FileText aria-hidden="true" />,
+              },
+              {
+                label: t("policies.applyTo"),
+                value: new Set(rows.map((row) => row["apply-to"])).size,
+                detail: t("policies.distinctTargets"),
+                icon: <Layers3 aria-hidden="true" />,
+              },
+            ]}
+          />
+        ) : null}
         <AsyncState
           isPending={query.isPending}
           isError={query.isError}

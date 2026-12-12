@@ -13,7 +13,7 @@ export type OverviewViewModel = {
   statisticsDisabled: boolean;
   statisticsCapabilities: StatisticsSelectors;
   totals: {
-    nodes: number;
+    nodes: number | null;
     connections: number | null;
     channels: number | null;
     exchanges: number | null;
@@ -22,6 +22,11 @@ export type OverviewViewModel = {
     messagesReady: number | null;
     messagesUnacked: number | null;
     messagesTotal: number | null;
+  };
+  messageRates: {
+    publish: number | null;
+    deliver: number | null;
+    ack: number | null;
   };
   nodeHealth: {
     running: number;
@@ -32,10 +37,11 @@ export type OverviewViewModel = {
 
 export function createOverviewViewModel(
   overview: OverviewResponse,
-  nodes: readonly NodeResponse[],
+  nodes: readonly NodeResponse[] | undefined,
 ): OverviewViewModel {
-  const running = nodes.filter((node) => node.running === true).length;
-  const alarmed = nodes.filter(
+  const nodeList = nodes ?? [];
+  const running = nodeList.filter((node) => node.running === true).length;
+  const alarmed = nodeList.filter(
     (node) => node.mem_alarm === true || node.disk_free_alarm === true,
   ).length;
 
@@ -49,7 +55,7 @@ export function createOverviewViewModel(
     statisticsDisabled: overview.disable_stats,
     statisticsCapabilities,
     totals: {
-      nodes: nodes.length,
+      nodes: nodes?.length ?? null,
       connections: overview.object_totals?.connections ?? null,
       channels: overview.object_totals?.channels ?? null,
       exchanges: overview.object_totals?.exchanges ?? null,
@@ -59,9 +65,14 @@ export function createOverviewViewModel(
       messagesUnacked: overview.queue_totals?.messages_unacknowledged ?? null,
       messagesTotal: overview.queue_totals?.messages ?? null,
     },
+    messageRates: {
+      publish: overview.message_stats?.publish_details?.rate ?? null,
+      deliver: overview.message_stats?.deliver_get_details?.rate ?? null,
+      ack: overview.message_stats?.ack_details?.rate ?? null,
+    },
     nodeHealth: {
       running,
-      stopped: nodes.length - running,
+      stopped: nodeList.length - running,
       alarmed,
     },
   };

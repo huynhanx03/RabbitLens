@@ -455,7 +455,14 @@ export function QueueDetailPage({ vhost, name }: QueueDetailPageProps) {
 
       <section className="space-y-3" aria-label={t("queues.consumersDetail")}>
         <h2 className="text-base font-semibold tracking-tight">{t("queues.consumersDetail")}</h2>
-        <ConsumerTable consumers={queue?.consumer_details ?? []} />
+        <ConsumerTable
+          consumers={queue?.consumer_details ?? []}
+          emptyMessage={
+            (queue?.consumers ?? 0) > 0
+              ? t("consumerDetails.detailsUnavailable", { count: queue?.consumers })
+              : undefined
+          }
+        />
       </section>
 
       {queue?.type === "stream" ? (

@@ -4,7 +4,7 @@ import { renderWithProviders } from "@/test/render";
 import { PageToolbar } from "./page-toolbar";
 
 describe("PageToolbar", () => {
-  it("groups primary and view controls in a responsive toolbar", () => {
+  it("groups primary and view controls in a responsive labeled group", () => {
     renderWithProviders(
       <PageToolbar
         ariaLabel="Connection controls"
@@ -13,15 +13,15 @@ describe("PageToolbar", () => {
       />,
     );
 
-    expect(screen.getByRole("toolbar", { name: "Connection controls" })).toHaveClass(
+    expect(screen.getByRole("group", { name: "Connection controls" })).toHaveClass(
       "rl-toolbar",
       "flex-col",
       "sm:flex-row",
     );
-    expect(screen.getByRole("toolbar", { name: "Connection controls" })).toHaveClass(
-      "border-0",
-      "bg-transparent",
-      "shadow-none",
+    expect(screen.getByRole("group", { name: "Connection controls" })).toHaveClass(
+      "border",
+      "bg-card",
+      "shadow-sm",
     );
     expect(screen.getByText("Search")).toBeVisible();
     expect(screen.getByRole("button", { name: "Columns" })).toBeVisible();

@@ -26,6 +26,7 @@ const monitorGroup: NavigationGroup = {
     {
       id: "overview",
       labelKey: "nav.overview",
+      descriptionKey: "overview.description",
       to: "/",
       icon: Gauge,
       keywords: ["dashboard", "cluster", "health"],
@@ -33,6 +34,7 @@ const monitorGroup: NavigationGroup = {
     {
       id: "nodes",
       labelKey: "nav.nodes",
+      descriptionKey: "nodes.description",
       to: "/nodes",
       icon: Server,
       keywords: ["node", "runtime", "memory"],
@@ -47,6 +49,7 @@ const topologyGroup: NavigationGroup = {
     {
       id: "connections",
       labelKey: "nav.connections",
+      descriptionKey: "connections.description",
       to: "/connections",
       icon: Cable,
       keywords: ["client", "network", "channel"],
@@ -54,6 +57,7 @@ const topologyGroup: NavigationGroup = {
     {
       id: "channels",
       labelKey: "nav.channels",
+      descriptionKey: "channels.description",
       to: "/channels",
       icon: Radio,
       keywords: ["channel", "consumer", "prefetch"],
@@ -61,6 +65,7 @@ const topologyGroup: NavigationGroup = {
     {
       id: "exchanges",
       labelKey: "nav.exchanges",
+      descriptionKey: "exchanges.description",
       to: "/exchanges",
       icon: Waypoints,
       keywords: ["exchange", "routing", "binding"],
@@ -68,6 +73,7 @@ const topologyGroup: NavigationGroup = {
     {
       id: "queues",
       labelKey: "nav.queues",
+      descriptionKey: "queues.description",
       to: "/queues",
       icon: ListTree,
       keywords: ["queue", "stream", "consumer"],
@@ -82,6 +88,7 @@ const administrationGroup: NavigationGroup = {
     {
       id: "vhosts",
       labelKey: "vhosts.title",
+      descriptionKey: "vhosts.listDescription",
       to: "/admin/vhosts",
       icon: Network,
       keywords: ["virtual host", "vhost"],
@@ -89,6 +96,7 @@ const administrationGroup: NavigationGroup = {
     {
       id: "users",
       labelKey: "users.title",
+      descriptionKey: "users.listDescription",
       to: "/admin/users",
       icon: Users,
       keywords: ["user", "permission", "tag"],
@@ -96,6 +104,7 @@ const administrationGroup: NavigationGroup = {
     {
       id: "policies",
       labelKey: "policies.title",
+      descriptionKey: "policies.pageDescription",
       to: "/admin/policies",
       icon: ScrollText,
       keywords: ["policy", "operator policy"],
@@ -103,6 +112,7 @@ const administrationGroup: NavigationGroup = {
     {
       id: "limits",
       labelKey: "limits.title",
+      descriptionKey: "limits.description",
       to: "/admin/limits",
       icon: GaugeCircle,
       keywords: ["limit", "quota"],
@@ -110,6 +120,7 @@ const administrationGroup: NavigationGroup = {
     {
       id: "feature-flags",
       labelKey: "featureFlags.title",
+      descriptionKey: "featureFlags.pageDescription",
       to: "/admin/feature-flags",
       icon: Flag,
       keywords: ["feature", "flag"],
@@ -117,6 +128,7 @@ const administrationGroup: NavigationGroup = {
     {
       id: "deprecated-features",
       labelKey: "deprecatedFeatures.title",
+      descriptionKey: "deprecatedFeatures.description",
       to: "/admin/deprecated-features",
       icon: ShieldAlert,
       keywords: ["deprecated", "compatibility"],
@@ -124,6 +136,7 @@ const administrationGroup: NavigationGroup = {
     {
       id: "cluster",
       labelKey: "cluster.title",
+      descriptionKey: "cluster.description",
       to: "/admin/cluster",
       icon: Boxes,
       keywords: ["cluster", "name", "statistics", "definition", "import", "export"],
@@ -144,6 +157,7 @@ function toNavigationItem(
   return {
     id: extension.id,
     labelKey: extension.translationKey,
+    descriptionKey: extension.descriptionKey,
     to: extension.routePrefix,
     icon: extension.icon,
     keywords: extension.keywords,
@@ -152,6 +166,7 @@ function toNavigationItem(
       .map((child) => ({
         id: child.id,
         labelKey: child.translationKey,
+        descriptionKey: child.descriptionKey,
         to: child.route,
         keywords: child.keywords,
       })),

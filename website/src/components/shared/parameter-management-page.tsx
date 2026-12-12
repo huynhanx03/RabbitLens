@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Braces, Server } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AsyncState } from "./async-state";
+import { CollectionSummary } from "./collection-summary";
 import { ConfirmDialog } from "./confirm-dialog";
 import { DataTable } from "./data-table";
 import { JsonParameterForm } from "./json-parameter-form";
 import { MutationErrorAlert } from "./mutation-error-alert";
+import { PageToolbar } from "./page-toolbar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { destructiveIconButtonClassName } from "@/lib/utils";
@@ -116,12 +119,35 @@ export function ParameterManagementPage<T extends ParameterRecord>({
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
-        <Button type="button" onClick={() => setCreateOpen(true)}>
-          <Plus aria-hidden="true" />
-          {addLabel}
-        </Button>
-      </div>
+      <PageToolbar
+        ariaLabel={tableLabel}
+        primary={null}
+        secondary={
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus aria-hidden="true" />
+            {addLabel}
+          </Button>
+        }
+      />
+      {data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: tableLabel,
+              value: data.length,
+              detail: t("common.total"),
+              icon: <Braces aria-hidden="true" />,
+            },
+            {
+              label: t("vhosts.title"),
+              value: new Set(data.map((item) => item.vhost)).size,
+              detail: t("common.currentPage"),
+              icon: <Server aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState
         isPending={isPending}
         isError={isError}
@@ -129,6 +155,14 @@ export function ParameterManagementPage<T extends ParameterRecord>({
         onRetry={onRetry}
         isEmpty={!isPending && data?.length === 0}
         emptyTitle={emptyTitle}
+        emptyDescription={t("parameters.emptyDescription")}
+        emptyAction={
+          <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Plus aria-hidden="true" />
+            {addLabel}
+          </Button>
+        }
+        emptyIcon={<Braces aria-hidden="true" />}
       >
         <DataTable
           ariaLabel={tableLabel}

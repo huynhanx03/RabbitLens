@@ -1,15 +1,26 @@
 name: Release RabbitLens
 
 on:
+  workflow_call:
+    inputs:
+      auto_release:
+        description: Release the caller's commit after CI succeeds
+        required: false
+        type: boolean
+        default: false
   push:
     tags:
       - "v*"
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag to build and publish (for example, v1.0.2)
+        description: Existing release tag to build and publish (for example, v1.1.0)
         required: true
         type: string
+
+concurrency:
+  group: rabbitlens-release
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -29,11 +40,62 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v7
         with:
-          # A manual rerun must rebuild the immutable tag, rather than whichever
-          # branch happened to dispatch the workflow.
+          # CI invokes this workflow only after every release-branch check passes.
           ref: ${{ inputs.release_tag || github.ref }}
+          fetch-depth: 0
+
+      - name: Derive release version
+        id: version
+        env:
+          AUTO_RELEASE: ${{ inputs.auto_release }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          REF_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          if [[ "$AUTO_RELEASE" == "true" ]]; then
+            LATEST_TAG="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+            if [[ -n "$LATEST_TAG" ]]; then
+              LATEST_TAG_SHA="$(git rev-parse "$LATEST_TAG^{commit}")"
+              if [[ "$LATEST_TAG_SHA" == "$SOURCE_SHA" ]] || git merge-base --is-ancestor "$SOURCE_SHA" "$LATEST_TAG_SHA"; then
+                echo "skip=true" >> "$GITHUB_OUTPUT"
+                echo "Commit $SOURCE_SHA is already covered by release tag $LATEST_TAG."
+                exit 0
+              fi
+              git merge-base --is-ancestor "$LATEST_TAG_SHA" "$SOURCE_SHA"
+              COMMITS="$(git log "$LATEST_TAG..$SOURCE_SHA" --format=%B)"
+            else
+              LATEST_TAG="v0.0.0"
+              COMMITS="$(git log "$SOURCE_SHA" --format=%B)"
+            fi
+            IFS=. read -r MAJOR MINOR PATCH <<< "${LATEST_TAG#v}"
+            if grep -Eiq 'BREAKING CHANGE:|^[a-z]+(\([^)]*\))?!:' <<< "$COMMITS"; then
+              MAJOR=$((MAJOR + 1))
+              MINOR=0
+              PATCH=0
+            elif grep -Eiq '^(feat|feature)(\([^)]*\))?:' <<< "$COMMITS"; then
+              MINOR=$((MINOR + 1))
+              PATCH=0
+            else
+              PATCH=$((PATCH + 1))
+            fi
+            TAG="v${MAJOR}.${MINOR}.${PATCH}"
+          else
+            TAG="${RELEASE_TAG:-$REF_NAME}"
+          fi
+
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release tag must use vMAJOR.MINOR.PATCH: $TAG" >&2
+            exit 1
+          fi
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "source_sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
+        if: steps.version.outputs.skip != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -41,25 +103,17 @@ jobs:
           cache-dependency-path: website/package-lock.json
 
       - name: Install frontend dependencies
+        if: inputs.auto_release != true && steps.version.outputs.skip != 'true'
         working-directory: website
         run: npm ci
 
       - name: Verify release candidate
+        if: inputs.auto_release != true && steps.version.outputs.skip != 'true'
         working-directory: website
         run: npm run check && npm run audit
 
-      - name: Derive release version
-        id: version
-        shell: bash
-        run: |
-          TAG="${{ inputs.release_tag || github.ref_name }}"
-          case "$TAG" in v*) ;; *) echo "Release tag must start with v: $TAG" >&2; exit 1;; esac
-          VERSION="${TAG#v}"
-          test "$VERSION" = "$(node -p "require('./website/package.json').version")"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-
       - name: Log in to GHCR
+        if: steps.version.outputs.skip != 'true'
         uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
@@ -67,9 +121,11 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker Buildx
+        if: steps.version.outputs.skip != 'true'
         uses: docker/setup-buildx-action@v4
 
       - name: Build and publish container image
+        if: steps.version.outputs.skip != 'true'
         uses: docker/build-push-action@v7
         with:
           context: website
@@ -81,20 +137,23 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.revision=${{ steps.version.outputs.source_sha }}
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
 
       - name: Generate SPDX SBOM
+        if: steps.version.outputs.skip != 'true'
         working-directory: website
         run: npm sbom --sbom-format spdx --package-lock-only > ../rabbitlens-${{ steps.version.outputs.version }}.spdx.json
 
       - name: Generate source archive and checksums
+        if: steps.version.outputs.skip != 'true'
         shell: bash
         run: |
-          git archive --format=tar.gz --prefix=rabbitlens-${{ steps.version.outputs.version }}/ --output=rabbitlens-${{ steps.version.outputs.version }}-source.tar.gz "$GITHUB_SHA"
+          git archive --format=tar.gz --prefix=rabbitlens-${{ steps.version.outputs.version }}/ --output=rabbitlens-${{ steps.version.outputs.version }}-source.tar.gz "${{ steps.version.outputs.source_sha }}"
           sha256sum rabbitlens-${{ steps.version.outputs.version }}-source.tar.gz rabbitlens-${{ steps.version.outputs.version }}.spdx.json > SHA256SUMS
 
       - name: Create GitHub release
+        if: steps.version.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -109,6 +168,7 @@ jobs:
             gh release create "${{ steps.version.outputs.tag }}" \
               --repo "$GITHUB_REPOSITORY" \
               --title "RabbitLens ${{ steps.version.outputs.tag }}" \
+              --target "${{ steps.version.outputs.source_sha }}" \
               --generate-notes \
               "${ASSETS[@]}"
           fi

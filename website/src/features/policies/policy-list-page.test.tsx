@@ -47,4 +47,12 @@ describe("PolicyListPage", () => {
     await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
     await waitFor(() => expect(client.requestVoid).toHaveBeenCalledTimes(1));
   });
+
+  it("distinguishes virtual-host scope from the policy name", async () => {
+    renderWithProviders(<PolicyListPage />);
+    await waitFor(() => expect(screen.getByText("ha-all")).toBeInTheDocument());
+
+    expect(screen.getByRole("columnheader", { name: "Virtual host" })).toBeVisible();
+    expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
+  });
 });

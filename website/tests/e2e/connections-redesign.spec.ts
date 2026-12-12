@@ -55,7 +55,9 @@ test.describe("Connections reference data experience", () => {
     await navigateTo(page, "Connections");
 
     await expect(page.getByRole("table", { name: "RabbitMQ connections" })).toBeVisible();
-    await expect(page.getByRole("link", { name: connection.name, exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: `Open details for ${connection.name}` }),
+    ).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Pagination" })).toContainText("1 item(s)");
     expect(listRequests).toBeLessThanOrEqual(2);
 
@@ -78,13 +80,13 @@ test.describe("Connections reference data experience", () => {
   test("prioritizes essential columns without document overflow on mobile", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signIn(page);
-    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.getByRole("button", { name: "Toggle navigation" }).click();
     await page.getByRole("link", { name: "Connections", exact: true }).click();
 
     await expect(page.getByRole("columnheader", { name: "Name" })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "State" })).toBeVisible();
     await expect(page.getByRole("columnheader", { name: "Protocol" })).toBeHidden();
-    await expect(page.getByRole("toolbar", { name: "Connection controls" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Connection controls" })).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,

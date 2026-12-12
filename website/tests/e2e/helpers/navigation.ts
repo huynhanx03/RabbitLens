@@ -11,7 +11,7 @@ export async function openAppNavigation(page: Page): Promise<void> {
     // Mobile navigation remains hidden until the trigger is activated.
   }
 
-  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Toggle navigation" }).click();
   await navigation.waitFor({ state: "visible" });
 }
 

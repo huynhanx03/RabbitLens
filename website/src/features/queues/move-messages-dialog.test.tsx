@@ -32,10 +32,26 @@ describe("MoveMessagesDialog", () => {
 
   it("rejects moving a queue into itself", async () => {
     renderDialog();
-    await userEvent.type(screen.getByLabelText("Destination queue"), "orders");
-    await userEvent.click(screen.getByRole("button", { name: "Move messages" }));
-    expect(screen.getByText("Choose a different destination queue.")).toBeVisible();
+    const destination = screen.getByLabelText("Destination queue");
+    const submit = screen.getByRole("button", { name: "Move messages" });
+
+    expect(submit).toBeDisabled();
+    expect(screen.getByText("Choose a destination other than orders.")).toBeVisible();
+    await userEvent.type(destination, "orders");
+
+    expect(submit).toBeDisabled();
+    expect(screen.getByText("Choose a destination other than orders.")).toBeVisible();
     expect(client.requestVoid).not.toHaveBeenCalled();
+  });
+
+  it("enables submission after a different destination is entered", async () => {
+    renderDialog();
+    const submit = screen.getByRole("button", { name: "Move messages" });
+
+    await userEvent.type(screen.getByLabelText("Destination queue"), "archive");
+
+    expect(submit).toBeEnabled();
+    expect(screen.getByText("Choose a destination other than orders.")).toBeVisible();
   });
 
   it("creates a temporary same-vhost shovel", async () => {
@@ -54,8 +70,7 @@ describe("MoveMessagesDialog", () => {
     const view = renderDialog(true, onOpenChange);
 
     await userEvent.type(screen.getByLabelText("Destination queue"), "orders");
-    await userEvent.click(screen.getByRole("button", { name: "Move messages" }));
-    expect(screen.getByText("Choose a different destination queue.")).toBeVisible();
+    expect(screen.getByText("Choose a destination other than orders.")).toBeVisible();
 
     view.rerender(
       <QueryClientProvider client={new QueryClient()}>
@@ -81,6 +96,6 @@ describe("MoveMessagesDialog", () => {
     );
 
     expect(screen.getByLabelText("Destination queue")).toHaveValue("");
-    expect(screen.queryByText("Choose a different destination queue.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Move messages" })).toBeDisabled();
   });
 });

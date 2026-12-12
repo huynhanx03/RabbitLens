@@ -2,11 +2,12 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import type { SortingState, VisibilityState } from "@tanstack/react-table";
-import { useNavigate, useRouteContext } from "@tanstack/react-router";
-import { Cable, RefreshCw } from "lucide-react";
+import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Activity, Cable, LockKeyhole, RefreshCw } from "lucide-react";
 import { Route } from "@/app/routes/_authenticated/connections/index";
 import { PageToolbar } from "@/components/shared/page-toolbar";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { TableViewOptions } from "@/components/shared/table-view-options";
 import { PaginationControls } from "@/components/shared/pagination-controls";
@@ -120,9 +121,43 @@ export function ConnectionListPage() {
         }
       />
 
+      {query.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("connections.title"),
+              value: query.data.total_count,
+              detail: t("common.total"),
+              icon: <Cable aria-hidden="true" />,
+            },
+            {
+              label: t("common.active"),
+              value: rows.filter((connection) => connection.state === "running").length,
+              detail: t("common.currentPage"),
+              tone: "positive",
+              icon: <Activity aria-hidden="true" />,
+            },
+            {
+              label: t("connections.ssl"),
+              value: rows.filter((connection) => connection.ssl).length,
+              detail: t("common.currentPage"),
+              icon: <LockKeyhole aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
+
       <MutationErrorAlert error={closeConnectionMutation.error} />
 
-      <AsyncState error={query.error} isError={query.isError} onRetry={() => query.refetch()}>
+      <AsyncState
+        error={query.error}
+        isError={query.isError}
+        isPending={query.isPending}
+        isFetching={query.isFetching}
+        hasData={query.data !== undefined}
+        onRetry={() => query.refetch()}
+      >
         <DataTable
           ariaLabel={t("connections.tableLabel")}
           columns={columns}
@@ -163,6 +198,17 @@ export function ConnectionListPage() {
               search,
             })
           }
+          renderRowNavigationLink={(row, content, props) => (
+            <Link
+              to="/connections/$name"
+              params={{ name: row.name }}
+              search={search}
+              className="max-w-full rounded-sm underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              {...props}
+            >
+              {content}
+            </Link>
+          )}
           getRowId={(row) => row.name}
         />
       </AsyncState>

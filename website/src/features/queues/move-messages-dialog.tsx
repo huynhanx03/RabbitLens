@@ -44,20 +44,15 @@ export function MoveMessagesDialog({
   const { apiClient } = useRouteContext({ from: "__root__" });
   const save = useSaveShovel(apiClient);
   const [destination, setDestination] = useState("");
-  const [validationError, setValidationError] = useState(false);
+  const target = destination.trim();
+  const invalidDestination = !target || target === sourceQueue;
 
   useResetOnClose(open, () => {
     setDestination("");
-    setValidationError(false);
   });
 
   const submit = () => {
-    const target = destination.trim();
-    if (!target || target === sourceQueue) {
-      setValidationError(true);
-      return;
-    }
-    setValidationError(false);
+    if (invalidDestination) return;
     save.mutate(
       {
         vhost,
@@ -90,16 +85,19 @@ export function MoveMessagesDialog({
             value={destination}
             onChange={(event) => setDestination(event.target.value)}
             disabled={save.isPending}
+            required
+            aria-invalid={target === sourceQueue}
+            aria-describedby="move-destination-hint"
           />
-          {validationError ? (
-            <p className="text-sm text-destructive">{t("queues.differentDestination")}</p>
-          ) : null}
+          <p id="move-destination-hint" className="text-xs text-muted-foreground">
+            {t("queues.differentDestination", { queue: sourceQueue })}
+          </p>
         </div>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={save.isPending}>
             {t("common.cancel")}
           </Button>
-          <Button onClick={submit} disabled={save.isPending}>
+          <Button onClick={submit} disabled={save.isPending || invalidDestination}>
             {t("queues.moveMessages")}
           </Button>
         </div>

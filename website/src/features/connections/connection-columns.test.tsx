@@ -6,23 +6,6 @@ import type { ConnectionViewModel } from "@/domains/connections/connection-view-
 import { DataTable } from "@/components/shared/data-table";
 import { createConnectionColumns } from "./connection-columns";
 
-vi.mock("@tanstack/react-router", async () => {
-  const actual =
-    await vi.importActual<typeof import("@tanstack/react-router")>("@tanstack/react-router");
-  return {
-    ...actual,
-    Link: ({
-      children,
-      params,
-      ...props
-    }: React.ComponentProps<"a"> & { params: { name: string } }) => (
-      <a href={`/connections/${encodeURIComponent(params.name)}`} {...props}>
-        {children}
-      </a>
-    ),
-  };
-});
-
 const row: ConnectionViewModel = {
   name: "client / one",
   user: "admin",
@@ -45,19 +28,25 @@ const translate = (key: string, options?: Record<string, unknown>) =>
   options?.name ? `${key} ${String(options.name)}` : key;
 
 describe("connection columns", () => {
-  it("renders a primary detail link and accessible TLS state", () => {
+  it("renders a keyboard-operable primary detail action and accessible TLS state", async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
     renderWithProviders(
       <DataTable
         ariaLabel="Connections"
         columns={createConnectionColumns(translate, vi.fn())}
         data={[row]}
+        getRowId={(item) => item.name}
+        onRowClick={onRowClick}
       />,
     );
 
-    expect(screen.getByRole("link", { name: row.name })).toHaveAttribute(
-      "href",
-      "/connections/client%20%2F%20one",
-    );
+    const primaryAction = screen.getByRole("button", {
+      name: `Open details for ${row.name}`,
+    });
+    primaryAction.focus();
+    await user.keyboard("{Enter}");
+    expect(onRowClick).toHaveBeenCalledWith(row);
     expect(screen.getByLabelText("connections.tlsEnabled")).toBeVisible();
     expect(screen.getByText("running")).toBeVisible();
   });
@@ -98,12 +87,14 @@ describe("connection columns", () => {
         ariaLabel="Connections"
         columns={createConnectionColumns(translate, vi.fn())}
         data={[row]}
+        getRowId={(item) => item.name}
+        onRowClick={vi.fn()}
       />,
     );
 
-    expect(screen.getByRole("link", { name: row.name })).toHaveClass(
+    expect(screen.getByRole("cell", { name: row.name })).toHaveClass(
       "whitespace-normal",
-      "break-all",
+      "break-words",
     );
     expect(screen.getByRole("columnheader", { name: "connections.state" })).toHaveClass(
       "text-center",

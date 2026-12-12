@@ -60,7 +60,11 @@ export function TraceDetailPage({ node, vhost, name }: Props) {
               />
             </SectionCard>
             <SectionCard title={t("tracing.queueState")}>
-              <AmqpValue value={trace.queue ?? {}} />
+              {trace.queue && Object.keys(trace.queue).length > 0 ? (
+                <AmqpValue value={trace.queue} />
+              ) : (
+                <p className="text-sm text-muted-foreground">{t("tracing.queueUnavailable")}</p>
+              )}
             </SectionCard>
           </div>
         ) : null}

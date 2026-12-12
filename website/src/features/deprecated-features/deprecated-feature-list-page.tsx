@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
+import { BookOpen, ShieldAlert } from "lucide-react";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { PageToolbar } from "@/components/shared/page-toolbar";
@@ -51,6 +53,26 @@ export function DeprecatedFeatureListPage() {
         ariaLabel={t("deprecatedFeatures.filter")}
         primary={<FilterBar name={filter} useRegex={false} onSubmit={(name) => setFilter(name)} />}
       />
+      {query.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("deprecatedFeatures.title"),
+              value: rows.length,
+              detail: t("common.currentPage"),
+              tone: rows.length > 0 ? "warning" : "neutral",
+              icon: <ShieldAlert aria-hidden="true" />,
+            },
+            {
+              label: t("deprecatedFeatures.documented"),
+              value: rows.filter((feature) => Boolean(feature.docs_url)).length,
+              detail: t("common.currentPage"),
+              icon: <BookOpen aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState
         isPending={query.isPending}
         isError={query.isError}

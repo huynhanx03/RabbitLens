@@ -96,7 +96,7 @@ export function ChannelDetailPage({ name }: { name: string }) {
       >
         {channel ? (
           <div className="space-y-6">
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               <MetricCard
                 title={t("channels.consumers")}
                 value={channel.consumerCount}
@@ -117,24 +117,6 @@ export function ChannelDetailPage({ name }: { name: string }) {
                 title={t("channels.prefetch")}
                 value={channel.prefetchCount}
                 icon={<Gauge aria-hidden="true" />}
-              />
-              <MetricCard
-                title={t("channels.publishRate")}
-                value={channel.publishRate}
-                unit="msg/s"
-                icon={<Radio aria-hidden="true" />}
-              />
-              <MetricCard
-                title={t("channels.deliverRate")}
-                value={channel.deliverRate}
-                unit="msg/s"
-                icon={<Send aria-hidden="true" />}
-              />
-              <MetricCard
-                title={t("channels.ackRate")}
-                value={channel.ackRate}
-                unit="msg/s"
-                icon={<CheckCheck aria-hidden="true" />}
               />
             </div>
             <SectionCard title={t("channels.properties")}>
@@ -199,7 +181,14 @@ export function ChannelDetailPage({ name }: { name: string }) {
               </SectionCard>
             ) : null}
             <SectionCard title={t("queues.consumersDetail")}>
-              <ConsumerTable consumers={query.data?.consumer_details ?? []} />
+              <ConsumerTable
+                consumers={query.data?.consumer_details ?? []}
+                emptyMessage={
+                  channel.consumerCount > 0
+                    ? t("consumerDetails.detailsUnavailable", { count: channel.consumerCount })
+                    : undefined
+                }
+              />
             </SectionCard>
           </div>
         ) : null}

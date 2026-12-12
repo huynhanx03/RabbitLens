@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AmqpValue } from "@/components/shared/amqp-value";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -7,11 +8,19 @@ import type { Consumer } from "./consumer-schema";
  * Entity presentation reused by queue and channel detail screens. It belongs
  * with the Consumer contract rather than either screen feature.
  */
-export function ConsumerTable({ consumers }: { consumers: Consumer[] }) {
+export function ConsumerTable({
+  consumers,
+  emptyMessage,
+}: {
+  consumers: Consumer[];
+  emptyMessage?: ReactNode;
+}) {
   const { t } = useTranslation();
 
   if (consumers.length === 0) {
-    return <p className="text-sm text-muted-foreground">{t("consumerDetails.empty")}</p>;
+    return (
+      <p className="text-sm text-muted-foreground">{emptyMessage ?? t("consumerDetails.empty")}</p>
+    );
   }
 
   return (

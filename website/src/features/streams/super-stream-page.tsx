@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useRouteContext } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { Layers3 } from "lucide-react";
 import { z } from "zod";
 import { FormActions } from "@/components/shared/form-actions";
 import { MutationErrorAlert } from "@/components/shared/mutation-error-alert";
@@ -66,9 +67,13 @@ export function SuperStreamPage() {
     }
   };
 
+  const previewName = watch("name").trim();
+  const previewVhost = watch("vhost");
+  const previewPartition = mode === "partitions" ? watch("partitions") : watch("bindingKeys");
+
   return (
-    <div className="space-y-4">
-      <div className="max-w-2xl rounded-xl border bg-card p-5">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="rl-panel min-w-0 p-5 sm:p-6">
         <MutationErrorAlert error={create.error} />
         <form className="space-y-4" onSubmit={handleSubmit(submit)} noValidate>
           <div className="space-y-2">
@@ -160,7 +165,48 @@ export function SuperStreamPage() {
             onCancel={() => reset()}
           />
         </form>
-      </div>
+      </section>
+      <aside
+        aria-label={t("streams.configurationSummary")}
+        className="rl-panel p-5 xl:sticky xl:top-20"
+      >
+        <span className="rl-icon-tile flex size-10 items-center justify-center rounded-xl text-primary">
+          <Layers3 aria-hidden="true" className="size-5" />
+        </span>
+        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+          {t("streams.configurationSummary")}
+        </p>
+        <h2 className="mt-2 break-words text-xl font-semibold tracking-tight">
+          {previewName || t("streams.namePending")}
+        </h2>
+        <dl className="mt-5 space-y-4">
+          <div className="border-t pt-3">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t("streams.targetVhost")}
+            </dt>
+            <dd className="mt-1 font-mono text-sm font-medium">{previewVhost || "—"}</dd>
+          </div>
+          <div className="border-t pt-3">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {t("streams.partitionMode")}
+            </dt>
+            <dd className="mt-1 text-sm font-medium">
+              {mode === "partitions" ? t("streams.partitions") : t("streams.bindingKeys")}
+            </dd>
+          </div>
+          <div className="border-t pt-3">
+            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {mode === "partitions" ? t("streams.partitions") : t("streams.bindingKeys")}
+            </dt>
+            <dd className="mt-1 break-words font-mono text-sm font-medium">
+              {previewPartition || "—"}
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-5 rounded-lg bg-muted/70 p-3 text-sm leading-5 text-muted-foreground">
+          {t("streams.previewNote")}
+        </p>
+      </aside>
     </div>
   );
 }

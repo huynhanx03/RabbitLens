@@ -36,6 +36,7 @@ it("defines every application shell key in both locales", () => {
     "nav.groups.administration",
     "nav.groups.extensions",
     "nav.openMenu",
+    "nav.toggleMenu",
     "nav.command",
     "nav.commandPlaceholder",
     "nav.noCommandResults",
@@ -50,6 +51,7 @@ it("defines every application shell key in both locales", () => {
     "auth.oauth.returnToLogin",
     "auth.oauth.completingLogin",
     "auth.oauth.completingLogout",
+    "errors.extensionsUnavailable",
   ];
 
   expect(flattenKeys(en)).toEqual(expect.arrayContaining(shellKeys));

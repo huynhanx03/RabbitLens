@@ -13,6 +13,7 @@ import {
   streamConsumerQueryOptions,
   streamPublisherQueryOptions,
 } from "@/domains/extensions/streams/stream-query";
+import { StreamPublisherTable } from "@/domains/extensions/streams/stream-publisher-table";
 
 type Props = { vhost: string; name: string };
 
@@ -50,6 +51,8 @@ export function StreamConnectionDetailPage({ vhost, name }: Props) {
       <AsyncState
         isPending={connection.isPending}
         isError={connection.isError}
+        hasData={connection.data !== undefined}
+        isFetching={connection.isFetching}
         error={connection.error}
         onRetry={() => connection.refetch()}
       >
@@ -63,13 +66,28 @@ export function StreamConnectionDetailPage({ vhost, name }: Props) {
                   { label: t("connections.user"), value: connection.data.user },
                   { label: t("connections.protocol"), value: connection.data.protocol },
                   { label: t("connections.state"), value: connection.data.state },
-                  { label: t("connections.ssl"), value: connection.data.ssl ? "TLS" : null },
+                  {
+                    label: t("connections.ssl"),
+                    value:
+                      connection.data.ssl === undefined
+                        ? undefined
+                        : t(
+                            connection.data.ssl
+                              ? "connections.tlsEnabled"
+                              : "connections.tlsDisabled",
+                          ),
+                  },
                   { label: t("streams.connectedAt"), value: connection.data.connected_at },
                 ]}
               />
             </SectionCard>
             <SectionCard title={t("streams.clientProperties")}>
-              <AmqpValue value={connection.data.client_properties ?? {}} />
+              <AsyncState
+                isEmpty={Object.keys(connection.data.client_properties ?? {}).length === 0}
+                emptyTitle={t("streams.noClientProperties")}
+              >
+                <AmqpValue value={connection.data.client_properties ?? {}} />
+              </AsyncState>
             </SectionCard>
           </div>
         ) : null}
@@ -78,20 +96,60 @@ export function StreamConnectionDetailPage({ vhost, name }: Props) {
         <AsyncState
           isPending={publishers.isPending}
           isError={publishers.isError}
+          hasData={publishers.data !== undefined}
+          isEmpty={!publishers.isPending && !publishers.isError && publishers.data?.length === 0}
+          emptyTitle={t("streams.noPublishers")}
           error={publishers.error}
           onRetry={() => publishers.refetch()}
         >
-          <AmqpValue value={publishers.data ?? []} />
+          <StreamPublisherTable publishers={publishers.data ?? []} />
         </AsyncState>
       </SectionCard>
       <SectionCard title={t("streams.consumers")}>
         <AsyncState
           isPending={consumers.isPending}
           isError={consumers.isError}
+          hasData={consumers.data !== undefined}
+          isEmpty={!consumers.isPending && !consumers.isError && consumers.data?.length === 0}
+          emptyTitle={t("streams.noConsumers")}
           error={consumers.error}
           onRetry={() => consumers.refetch()}
         >
-          <AmqpValue value={consumers.data ?? []} />
+          <div className="grid gap-3 md:grid-cols-2">
+            {(consumers.data ?? []).map((consumer, index) => {
+              const reference = consumer.reference ?? consumer.consumer_id;
+              const title =
+                typeof reference === "string" || typeof reference === "number"
+                  ? String(reference)
+                  : t("streams.consumerNumber", { number: index + 1 });
+              const properties = Object.entries(consumer);
+
+              return (
+                <article key={`${title}-${index}`} className="min-w-0 rounded-lg border p-3">
+                  <h3 className="text-sm font-medium">{title}</h3>
+                  {properties.length > 0 ? (
+                    <dl className="mt-2 divide-y">
+                      {properties.map(([key, value]) => (
+                        <div
+                          key={key}
+                          className="grid min-w-0 gap-1 py-2 sm:grid-cols-[minmax(7rem,0.7fr)_minmax(0,1.3fr)] sm:gap-3"
+                        >
+                          <dt className="text-xs text-muted-foreground">{key}</dt>
+                          <dd className="min-w-0 break-words">
+                            <AmqpValue value={value} />
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : (
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {t("streams.consumerPropertiesUnavailable")}
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         </AsyncState>
       </SectionCard>
     </div>
