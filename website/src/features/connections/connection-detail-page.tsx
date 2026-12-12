@@ -345,6 +345,16 @@ export function ConnectionDetailPage({ name, channelsSearch }: ConnectionDetailP
                 columns={channelColumns}
                 data={channelRows}
                 isLoading={isLoadingChannels}
+                emptyState={
+                  <div className="flex flex-col items-center gap-2 py-4">
+                    <span aria-hidden="true" className="rl-empty-state-icon [&_svg]:size-4">
+                      <Radio />
+                    </span>
+                    <span className="font-medium text-foreground">
+                      {t("connections.noOpenChannels")}
+                    </span>
+                  </div>
+                }
                 sorting={sorting}
                 columnVisibility={{
                   publishRate: statsCapabilities.canShowRates,

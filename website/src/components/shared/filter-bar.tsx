@@ -79,19 +79,21 @@ export function FilterBar({ name, useRegex, onSubmit }: FilterBarProps) {
           </Button>
         ) : null}
       </div>
-      <label className="flex items-center gap-1.5 text-sm whitespace-nowrap cursor-pointer select-none">
-        <Checkbox
-          checked={draftRegex}
-          onCheckedChange={(checked) => {
-            setDraftRegex(checked === true);
-            setRegexError(null);
-          }}
-        />
-        {t("filters.regex")}
-      </label>
-      <Button type="submit" variant="secondary" size="sm">
-        {t("filters.apply")}
-      </Button>
+      <div className="flex w-full items-center justify-between gap-3 sm:contents">
+        <label className="flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap text-sm">
+          <Checkbox
+            checked={draftRegex}
+            onCheckedChange={(checked) => {
+              setDraftRegex(checked === true);
+              setRegexError(null);
+            }}
+          />
+          {t("filters.regex")}
+        </label>
+        <Button type="submit" variant="secondary" size="sm">
+          {t("filters.apply")}
+        </Button>
+      </div>
       {regexError && (
         <span id="filter-regex-error" className="text-sm text-destructive" role="alert">
           {regexError}

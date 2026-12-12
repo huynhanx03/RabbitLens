@@ -39,6 +39,10 @@ describe("FeatureFlagListPage", () => {
     renderWithProviders(<FeatureFlagListPage />);
     await waitFor(() => expect(screen.getByText("quorum_queue")).toBeInTheDocument());
 
+    const summary = screen.getByRole("group", { name: /At a glance|Tổng quan nhanh/ });
+    expect(within(summary).getAllByText("1", { exact: true })).toHaveLength(2);
+    expect(within(summary).getByText("0", { exact: true })).toBeInTheDocument();
+
     await userEvent.click(screen.getByRole("button", { name: "Enable" }));
     expect(client.requestVoid).not.toHaveBeenCalled();
 

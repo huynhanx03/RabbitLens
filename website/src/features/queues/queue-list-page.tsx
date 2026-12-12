@@ -1,9 +1,11 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Link, useNavigate, useRouteContext } from "@tanstack/react-router";
+import { Boxes, Inbox, Users } from "lucide-react";
 import type { SortingState } from "@tanstack/react-table";
 
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { PageToolbar } from "@/components/shared/page-toolbar";
@@ -69,6 +71,35 @@ export function QueueListPage({ search }: QueueListPageProps) {
 
       <CreateQueueDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} vhost="/" />
 
+      {data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          density="compact"
+          items={[
+            {
+              label: t("queues.title"),
+              value: data.total_count,
+              detail: t("common.total"),
+              icon: <Boxes aria-hidden="true" />,
+            },
+            {
+              label: t("queues.ready"),
+              value: rows.reduce((total, queue) => total + queue.messagesReady, 0),
+              detail: t("common.currentPage"),
+              tone: "warning",
+              icon: <Inbox aria-hidden="true" />,
+            },
+            {
+              label: t("queues.consumers"),
+              value: rows.reduce((total, queue) => total + queue.consumers, 0),
+              detail: t("common.currentPage"),
+              tone: "positive",
+              icon: <Users aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
+
       <DataTable
         columns={columns}
         data={rows}
@@ -96,6 +127,17 @@ export function QueueListPage({ search }: QueueListPageProps) {
             params: { vhost: row.vhost, name: row.name },
           })
         }
+        rowNavigationColumnId="name"
+        renderRowNavigationLink={(row, content, props) => (
+          <Link
+            to="/queues/$vhost/$name"
+            params={{ vhost: row.vhost, name: row.name }}
+            className="max-w-full rounded-sm underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            {...props}
+          >
+            {content}
+          </Link>
+        )}
         getRowId={(row) => `${row.vhost}/${row.name}`}
       />
 

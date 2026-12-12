@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
-import { RotateCcw } from "lucide-react";
+import { Activity, ArrowRightLeft, RotateCcw, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AsyncState } from "@/components/shared/async-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable } from "@/components/shared/data-table";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { PageToolbar } from "@/components/shared/page-toolbar";
 import { StatusBadge, type StatusVariant } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -117,6 +118,33 @@ export function ShovelStatusPage() {
           ) : undefined
         }
       />
+      {shovels.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("shovels.statusTitle"),
+              value: shovels.data.length,
+              detail: t("common.total"),
+              icon: <ArrowRightLeft aria-hidden="true" />,
+            },
+            {
+              label: t("common.active"),
+              value: shovels.data.filter((shovel) => shovel.state === "running").length,
+              tone: "positive",
+              icon: <Activity aria-hidden="true" />,
+            },
+            {
+              label: t("common.attention"),
+              value: shovels.data.filter((shovel) => shovel.state !== "running").length,
+              tone: shovels.data.some((shovel) => shovel.state !== "running")
+                ? "warning"
+                : "neutral",
+              icon: <TriangleAlert aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState
         isPending={shovels.isPending}
         isError={shovels.isError}
@@ -124,6 +152,8 @@ export function ShovelStatusPage() {
         onRetry={() => shovels.refetch()}
         isEmpty={!shovels.isPending && shovels.data?.length === 0}
         emptyTitle={t("shovels.emptyStatus")}
+        emptyDescription={t("shovels.emptyStatusDescription")}
+        emptyIcon={<ArrowRightLeft aria-hidden="true" />}
       >
         <DataTable
           ariaLabel={t("shovels.statusTitle")}

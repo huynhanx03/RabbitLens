@@ -1,7 +1,8 @@
 import { useLocation } from "@tanstack/react-router";
 import { LogOut, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { NavigationGroup, NavigationItem } from "@/app/navigation/navigation-types";
+import { findActiveNavigationMatch } from "@/app/navigation/navigation-matching";
+import type { NavigationGroup } from "@/app/navigation/navigation-types";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -24,19 +25,6 @@ type AppTopbarProps = {
   onLogout: () => void;
 };
 
-function isActivePath(currentPath: string, destination: string): boolean {
-  return destination === "/"
-    ? currentPath === "/"
-    : currentPath === destination || currentPath.startsWith(`${destination}/`);
-}
-
-function isItemActive(currentPath: string, item: NavigationItem): boolean {
-  return (
-    isActivePath(currentPath, item.to) ||
-    Boolean(item.children?.some((child) => isActivePath(currentPath, child.to)))
-  );
-}
-
 function getInitials(userName: string): string {
   return userName
     .trim()
@@ -50,23 +38,18 @@ function getInitials(userName: string): string {
 export function AppTopbar({ groups, userName, onLogout }: AppTopbarProps) {
   const { t } = useTranslation();
   const currentPath = useLocation({ select: (location) => location.pathname });
-  const currentGroup = groups.find((group) =>
-    group.items.some((item) => isItemActive(currentPath, item)),
-  );
-  const currentItem = currentGroup?.items
-    .filter((item) => isItemActive(currentPath, item))
-    .sort((left, right) => right.to.length - left.to.length)[0];
+  const currentNavigation = findActiveNavigationMatch(groups, currentPath);
   return (
-    <header className="rl-topbar sticky top-0 z-30 flex h-(--topbar-height) shrink-0 items-center gap-2 border-b bg-background/90 px-3 shadow-xs backdrop-blur-xl supports-backdrop-filter:bg-background/75 md:px-4">
-      <SidebarTrigger aria-label={t("nav.openMenu")} className="md:hidden" />
-      <Separator orientation="vertical" className="mx-1 h-5 md:hidden" />
+    <header className="rl-topbar sticky top-0 z-30 flex h-(--topbar-height) shrink-0 items-center gap-2 border-b bg-card/95 px-3 md:px-4">
+      <SidebarTrigger aria-label={t("nav.toggleMenu")} className="shrink-0" />
+      <Separator orientation="vertical" className="mx-1 h-5" />
 
       <div className="hidden min-w-0 md:block">
         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          {currentGroup ? <span>{t(currentGroup.labelKey)}</span> : null}
-          {currentGroup && currentItem ? <span aria-hidden="true">/</span> : null}
+          {currentNavigation ? <span>{t(currentNavigation.group.labelKey)}</span> : null}
+          {currentNavigation ? <span aria-hidden="true">/</span> : null}
           <span className="truncate font-medium text-foreground">
-            {currentItem ? t(currentItem.labelKey) : t("common.appName")}
+            {currentNavigation ? t(currentNavigation.labelKey) : t("common.appName")}
           </span>
         </div>
       </div>

@@ -11,10 +11,10 @@ type PageToolbarProps = {
 export function PageToolbar({ ariaLabel, primary, secondary, className }: PageToolbarProps) {
   return (
     <div
-      role="toolbar"
+      role="group"
       aria-label={ariaLabel}
       className={cn(
-        "rl-toolbar flex flex-col gap-4 border-0 bg-transparent p-0 shadow-none sm:flex-row sm:items-center sm:justify-between",
+        "rl-toolbar flex flex-col gap-3 rounded-xl border border-border/80 bg-card px-3 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
     >

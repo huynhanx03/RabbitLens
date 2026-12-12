@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
+import { Flag, CircleCheck, CircleX } from "lucide-react";
 import { useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePermissionDecision } from "@/auth/permissions/permission-gate";
 import { AsyncState } from "@/components/shared/async-state";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable } from "@/components/shared/data-table";
 import { FilterBar } from "@/components/shared/filter-bar";
@@ -80,6 +82,31 @@ export function FeatureFlagListPage() {
         ariaLabel={t("featureFlags.title")}
         primary={<FilterBar name={filter} useRegex={false} onSubmit={(name) => setFilter(name)} />}
       />
+      {featureFlags.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("featureFlags.title"),
+              value: rows.length,
+              detail: t("common.currentPage"),
+              icon: <Flag aria-hidden="true" />,
+            },
+            {
+              label: t("featureFlags.enabled"),
+              value: rows.filter((flag) => flag.state === "enabled").length,
+              tone: "positive",
+              icon: <CircleCheck aria-hidden="true" />,
+            },
+            {
+              label: t("featureFlags.disabled"),
+              value: rows.filter((flag) => flag.state === "disabled").length,
+              tone: "warning",
+              icon: <CircleX aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState
         isPending={featureFlags.isPending}
         isError={featureFlags.isError}

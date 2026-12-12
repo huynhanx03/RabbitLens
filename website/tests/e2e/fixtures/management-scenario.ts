@@ -78,7 +78,18 @@ export const test = base.extend<{
               queues: 15,
               consumers: 40,
             },
-            message_stats: {},
+            queue_totals:
+              !disable_stats || enable_queue_totals
+                ? { messages_ready: 12, messages_unacknowledged: 3, messages: 15 }
+                : undefined,
+            message_stats:
+              !disable_stats && rates_mode !== "none"
+                ? {
+                    publish_details: { rate: 4.2 },
+                    deliver_get_details: { rate: 3.8 },
+                    ack_details: { rate: 3.5 },
+                  }
+                : {},
           },
         });
       });

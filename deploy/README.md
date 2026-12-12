@@ -13,7 +13,7 @@ cp deploy/.env.example deploy/.env
 Edit `deploy/.env`:
 
 ```env
-RABBITLENS_IMAGE=ghcr.io/huynhanx03/rabbitlens:1.0.2
+RABBITLENS_IMAGE=ghcr.io/huynhanx03/rabbitlens:1.2.0
 RABBITMQ_MANAGEMENT_SCHEME=http
 RABBITMQ_MANAGEMENT_HOST=host.docker.internal
 RABBITMQ_MANAGEMENT_PORT=15672
@@ -44,11 +44,11 @@ docker compose --env-file deploy/.env -f deploy/compose.yaml pull rabbitlens
 docker compose --env-file deploy/.env -f deploy/compose.yaml up -d --no-build rabbitlens
 ```
 
-To roll back, restore the prior image tag (for example `:1.0.1`) in
+To roll back, restore the prior image tag (for example `:1.1.0`) in
 `deploy/.env` and run the same two commands:
 
 ```env
-RABBITLENS_IMAGE=ghcr.io/huynhanx03/rabbitlens:1.0.1
+RABBITLENS_IMAGE=ghcr.io/huynhanx03/rabbitlens:1.1.0
 ```
 
 ```bash

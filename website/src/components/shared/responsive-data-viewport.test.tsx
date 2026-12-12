@@ -18,7 +18,9 @@ describe("ResponsiveDataViewport", () => {
 
     expect(screen.getByRole("table", { name: "Queues" })).toBeVisible();
     const outer = container.firstElementChild;
-    expect(outer).toHaveClass("w-full", "overflow-x-auto", "queue-table-shell");
-    expect(outer?.firstElementChild).toHaveClass("min-w-full");
+    const viewport = outer?.firstElementChild;
+    expect(outer).toHaveClass("w-full", "overflow-hidden", "queue-table-shell");
+    expect(viewport).toHaveClass("w-full", "overflow-x-auto");
+    expect(viewport?.firstElementChild).toHaveClass("min-w-full");
   });
 });

@@ -1,10 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Link } from "@tanstack/react-router";
 import { LockKeyhole, Trash2 } from "lucide-react";
 import type { ConnectionViewModel } from "@/domains/connections/connection-view-model";
 import { StatusBadge, type StatusVariant } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { PRODUCT_DEFAULTS } from "@/config/defaults";
 import { destructiveIconButtonClassName } from "@/lib/utils";
 
 type Translate = (key: string, options?: Record<string, unknown>) => string;
@@ -37,21 +35,9 @@ export function createConnectionColumns(
       cell: ({ getValue }) => {
         const name = getValue<string>();
         return (
-          <Link
-            to="/connections/$name"
-            params={{ name }}
-            search={{
-              page: 1,
-              pageSize: PRODUCT_DEFAULTS.tables.defaultPageSize,
-              name: "",
-              useRegex: false,
-              sortReverse: false,
-            }}
-            className="block max-w-[28rem] whitespace-normal break-all font-mono text-sm font-medium leading-relaxed text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            title={name}
-          >
+          <span className="block max-w-[28rem] whitespace-normal break-words font-mono text-sm font-medium leading-relaxed text-primary">
             {name}
-          </Link>
+          </span>
         );
       },
     },
@@ -124,7 +110,7 @@ export function createConnectionColumns(
       accessorKey: "node",
       header: t("connections.node"),
       enableSorting: true,
-      meta: { className: "hidden xl:table-cell", variant: "code" },
+      meta: { className: "hidden 2xl:table-cell", variant: "code" },
     },
     {
       id: "actions",

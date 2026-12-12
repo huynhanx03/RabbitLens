@@ -1,15 +1,17 @@
 import { useMemo, useState } from "react";
 import { Link, useRouteContext } from "@tanstack/react-router";
 import type { ColumnDef } from "@tanstack/react-table";
-import { RotateCcw } from "lucide-react";
+import { Activity, GitBranch, RotateCcw, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AsyncState } from "@/components/shared/async-state";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { DataTable } from "@/components/shared/data-table";
+import { CollectionSummary } from "@/components/shared/collection-summary";
 import { PageToolbar } from "@/components/shared/page-toolbar";
 import { StatusBadge, type StatusVariant } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   Select,
   SelectContent,
@@ -50,6 +52,47 @@ export function FederationStatusPage() {
     () => [
       { accessorKey: "upstream", header: t("federation.upstream") },
       {
+        accessorKey: "status",
+        header: t("federation.status"),
+        cell: ({ row }) => (
+          <StatusBadge variant={statusVariant(row.original.status)}>
+            {row.original.status}
+          </StatusBadge>
+        ),
+      },
+      {
+        accessorKey: "error",
+        header: t("federation.lastError"),
+        meta: { wrap: "break", className: "min-w-[10rem] max-w-[12rem]" },
+        cell: ({ row }) =>
+          row.original.error ? (
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={t("federation.errorDetailsFor", { upstream: row.original.upstream })}
+                  className="max-w-[10rem] text-left text-sm text-destructive decoration-dotted underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="line-clamp-2 break-words">{row.original.error}</span>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="start"
+                side="right"
+                aria-label={t("federation.errorDetailsFor", { upstream: row.original.upstream })}
+                className="max-w-[calc(100vw-2rem)] break-words"
+              >
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  {t("federation.lastError")}
+                </p>
+                <p className="text-sm leading-5 text-destructive">{row.original.error}</p>
+              </PopoverContent>
+            </Popover>
+          ) : (
+            "—"
+          ),
+      },
+      {
         accessorKey: "uri",
         header: t("federation.uri"),
         cell: ({ row }) => (
@@ -72,27 +115,6 @@ export function FederationStatusPage() {
       },
       { accessorKey: "vhost", header: t("federation.vhost") },
       { accessorKey: "node", header: t("federation.node") },
-      {
-        accessorKey: "status",
-        header: t("federation.status"),
-        cell: ({ row }) => (
-          <StatusBadge variant={statusVariant(row.original.status)}>
-            {row.original.status}
-          </StatusBadge>
-        ),
-      },
-      {
-        accessorKey: "error",
-        header: t("federation.lastError"),
-        cell: ({ row }) =>
-          row.original.error ? (
-            <span className="line-clamp-2 text-sm text-destructive" title={row.original.error}>
-              {row.original.error}
-            </span>
-          ) : (
-            "—"
-          ),
-      },
       {
         id: "actions",
         header: t("common.actions"),
@@ -139,6 +161,31 @@ export function FederationStatusPage() {
           ) : undefined
         }
       />
+      {links.data ? (
+        <CollectionSummary
+          label={t("common.summary")}
+          items={[
+            {
+              label: t("federation.statusTitle"),
+              value: links.data.length,
+              detail: t("common.total"),
+              icon: <GitBranch aria-hidden="true" />,
+            },
+            {
+              label: t("common.active"),
+              value: links.data.filter((link) => link.status === "running").length,
+              tone: "positive",
+              icon: <Activity aria-hidden="true" />,
+            },
+            {
+              label: t("common.attention"),
+              value: links.data.filter((link) => link.status !== "running").length,
+              tone: links.data.some((link) => link.status !== "running") ? "warning" : "neutral",
+              icon: <TriangleAlert aria-hidden="true" />,
+            },
+          ]}
+        />
+      ) : null}
       <AsyncState
         isPending={links.isPending}
         isError={links.isError}
@@ -146,6 +193,8 @@ export function FederationStatusPage() {
         onRetry={() => links.refetch()}
         isEmpty={!links.isPending && links.data?.length === 0}
         emptyTitle={t("federation.emptyLinks")}
+        emptyDescription={t("federation.emptyLinksDescription")}
+        emptyIcon={<GitBranch aria-hidden="true" />}
       >
         <DataTable
           ariaLabel={t("federation.statusTitle")}

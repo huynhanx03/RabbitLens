@@ -102,6 +102,9 @@ const owners = {
   "src/i18n/locales/vi.ts": "i18n resource contract",
   "src/i18n/resources.ts": "i18n resource contract",
   "src/lib/utils.ts": "shared component integration tests",
+  "src/components/shared/page-heading.tsx": "app-shell layout integration tests",
+  "src/components/shared/collection-summary.tsx":
+    "resource summary behavior is covered by node, connection, channel, queue, user, and feature-flag page tests",
   "src/main.tsx": "production build entry-point verification",
 };
 

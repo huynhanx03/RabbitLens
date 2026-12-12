@@ -155,6 +155,9 @@ describe("QueueDetailPage", () => {
     expect(screen.getByText("Message counts history")).toBeVisible();
     expect(screen.queryByText("Message rates history")).not.toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Message inspector" })).not.toBeInTheDocument();
+    expect(
+      screen.getByText("RabbitMQ reports 2 consumers, but their details were not returned."),
+    ).toBeVisible();
 
     const readyCounts = screen.getAllByText("10");
     expect(readyCounts.length).toBeGreaterThan(0);

@@ -8,7 +8,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useTranslation } from "react-i18next";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, PackageOpen } from "lucide-react";
 
 import {
   Table,
@@ -45,7 +45,7 @@ function getColumnClassName(meta?: TableColumnMeta) {
   }[meta?.align ?? "left"];
 
   const wrapClass = {
-    break: "whitespace-normal break-all",
+    break: "whitespace-normal break-words",
     normal: "whitespace-normal",
     nowrap: "whitespace-nowrap",
   }[meta?.wrap ?? "nowrap"];
@@ -81,6 +81,14 @@ export interface DataTableProps<TData, TValue> {
   columnVisibility?: VisibilityState;
   /** Row click handler */
   onRowClick?: (row: TData) => void;
+  /** Column used for the keyboard-accessible row action. */
+  rowNavigationColumnId?: string;
+  /** Renders a native link for rows that navigate to a detail route. */
+  renderRowNavigationLink?: (
+    row: TData,
+    content: React.ReactNode,
+    props: Pick<React.ComponentProps<"a">, "aria-label" | "onClick">,
+  ) => React.ReactNode;
   /** Custom row ID accessor */
   getRowId?: (row: TData) => string;
   /** Accessible name announced for the table. */
@@ -97,6 +105,8 @@ export function DataTable<TData, TValue>({
   onSortingChange,
   columnVisibility,
   onRowClick,
+  rowNavigationColumnId,
+  renderRowNavigationLink,
   getRowId,
   ariaLabel,
   emptyState,
@@ -121,10 +131,31 @@ export function DataTable<TData, TValue>({
       : undefined,
     getRowId,
   });
+  const visibleColumnIds = table.getVisibleLeafColumns().map((column) => column.id);
+  const primaryNavigationColumnId =
+    rowNavigationColumnId && visibleColumnIds.includes(rowNavigationColumnId)
+      ? rowNavigationColumnId
+      : visibleColumnIds[0];
+  const tableLabel = ariaLabel ?? t("common.dataTable");
 
   return (
-    <ResponsiveDataViewport className="overflow-hidden rounded-lg">
-      <Table aria-label={ariaLabel} className="min-w-[48rem]">
+    <ResponsiveDataViewport
+      className="rounded-lg border"
+      role="region"
+      aria-label={t("common.scrollableTable", { label: tableLabel })}
+      tabIndex={0}
+    >
+      {isLoading ? (
+        <span role="status" aria-label={t("common.loading")} className="sr-only">
+          {t("common.loading")}
+        </span>
+      ) : null}
+      <Table
+        aria-label={tableLabel}
+        aria-busy={isLoading}
+        className="min-w-[48rem]"
+        containerProps={{ className: "overflow-visible rounded-none" }}
+      >
         <TableHeader className="sticky top-0 z-10 bg-card/95 backdrop-blur-sm">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
@@ -203,11 +234,7 @@ export function DataTable<TData, TValue>({
               <TableRow
                 key={row.id}
                 data-state={row.getIsSelected() && "selected"}
-                className={
-                  onRowClick
-                    ? "rl-data-row cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                    : "rl-data-row"
-                }
+                className={onRowClick ? "rl-data-row cursor-pointer" : "rl-data-row"}
                 onClick={
                   onRowClick
                     ? (event) => {
@@ -221,35 +248,70 @@ export function DataTable<TData, TValue>({
                       }
                     : undefined
                 }
-                onKeyDown={
-                  onRowClick
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          onRowClick(row.original);
-                        }
-                      }
-                    : undefined
-                }
-                tabIndex={onRowClick ? 0 : undefined}
               >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell
-                    key={cell.id}
-                    className={getColumnClassName(cell.column.columnDef.meta)}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
+                {row.getVisibleCells().map((cell) => {
+                  const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+                  const isNavigationCell =
+                    onRowClick && cell.column.id === primaryNavigationColumnId;
+                  const primaryValue = primaryNavigationColumnId
+                    ? row.getValue(primaryNavigationColumnId)
+                    : undefined;
+                  const rowName =
+                    typeof primaryValue === "string" || typeof primaryValue === "number"
+                      ? String(primaryValue)
+                      : (getRowId?.(row.original) ?? tableLabel);
+                  const navigationLabel = t("common.openDetailsFor", { name: rowName });
+                  const linkProps: Pick<React.ComponentProps<"a">, "aria-label" | "onClick"> = {
+                    "aria-label": navigationLabel,
+                    onClick: (event) => event.stopPropagation(),
+                  };
+
+                  return (
+                    <TableCell
+                      key={cell.id}
+                      className={getColumnClassName(cell.column.columnDef.meta)}
+                    >
+                      {isNavigationCell ? (
+                        renderRowNavigationLink ? (
+                          renderRowNavigationLink(row.original, content, linkProps)
+                        ) : (
+                          <button
+                            type="button"
+                            className="max-w-full cursor-pointer appearance-none rounded-sm border-0 bg-transparent p-0 text-left font-[inherit] text-[inherit] underline-offset-4 hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            aria-label={navigationLabel}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              onRowClick(row.original);
+                            }}
+                          >
+                            {content}
+                          </button>
+                        )
+                      ) : (
+                        content
+                      )}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             ))
           ) : (
             <TableRow>
               <TableCell
                 colSpan={table.getVisibleLeafColumns().length}
-                className="rl-table-empty h-24 text-center"
+                className="rl-table-empty h-36 text-center"
               >
-                {emptyState ?? t("common.noData", "No results.")}
+                {emptyState ?? (
+                  <div className="flex flex-col items-center gap-2 py-4">
+                    <span className="rl-empty-state-icon [&_svg]:size-4">
+                      <PackageOpen aria-hidden="true" />
+                    </span>
+                    <span className="font-medium text-foreground">{t("common.noData")}</span>
+                    <span className="text-sm font-normal text-muted-foreground">
+                      {t("common.tableEmptyHint")}
+                    </span>
+                  </div>
+                )}
               </TableCell>
             </TableRow>
           )}

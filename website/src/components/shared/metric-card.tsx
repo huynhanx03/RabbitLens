@@ -46,14 +46,16 @@ export function MetricCard({
       role="region"
       aria-label={title}
       className={cn(
-        "rl-metric-card group overflow-hidden transition-all duration-200 hover:-translate-y-0.5",
+        "rl-metric-card group overflow-hidden transition-colors duration-200",
         className,
       )}
     >
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+        <CardTitle className="min-w-0 break-words text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
         {icon ? (
-          <span className="rl-icon-tile flex size-10 items-center justify-center rounded-xl text-primary [&_svg]:size-4">
+          <span className="rl-icon-tile flex size-10 shrink-0 items-center justify-center rounded-xl text-primary [&_svg]:size-4">
             {icon}
           </span>
         ) : null}

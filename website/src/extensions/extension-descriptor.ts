@@ -6,6 +6,7 @@ import type { LucideIcon } from "lucide-react";
 export type ExtensionChildDescriptor = {
   id: string;
   translationKey: string;
+  descriptionKey?: string;
   route: `/extensions/${string}`;
   accessPolicy: ActionPolicy;
   keywords: readonly string[];
@@ -16,6 +17,7 @@ export type ExtensionDescriptor = {
   marker: `${string}.js`;
   accessPolicy: ActionPolicy;
   translationKey: string;
+  descriptionKey?: string;
   routePrefix: `/extensions/${string}`;
   navigationGroup: "operations" | "administration";
   icon: LucideIcon;

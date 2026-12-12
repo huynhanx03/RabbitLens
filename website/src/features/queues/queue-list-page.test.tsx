@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { QueueListPage } from "./queue-list-page";
@@ -15,6 +15,17 @@ vi.mock("@tanstack/react-router", async () => {
   const actual = await vi.importActual("@tanstack/react-router");
   return {
     ...actual,
+    Link: ({
+      children,
+      params,
+    }: {
+      children: React.ReactNode;
+      params: { vhost: string; name: string };
+    }) => (
+      <a href={`/queues/${encodeURIComponent(params.vhost)}/${encodeURIComponent(params.name)}`}>
+        {children}
+      </a>
+    ),
     useRouteContext: () => ({
       apiClient: mockClient,
     }),
@@ -70,15 +81,20 @@ describe("QueueListPage", () => {
     expect(screen.getAllByText("D").length).toBeGreaterThan(0);
 
     // Check queue stats
-    const ready = screen.getByText("10"); // Ready messages
-    const unacked = screen.getByText("5"); // Unacked messages
-    const total = screen.getByText("15"); // Total messages
+    const table = screen.getByRole("table");
+    const ready = within(table).getByText("10"); // Ready messages
+    const unacked = within(table).getByText("5"); // Unacked messages
+    const total = within(table).getByText("15"); // Total messages
     expect(ready).toBeInTheDocument();
     expect(unacked).toBeInTheDocument();
     expect(total).toBeInTheDocument();
+
+    const summary = screen.getByRole("group", { name: /At a glance|Tổng quan nhanh/ });
+    expect(within(summary).getByText("10", { exact: true })).toBeInTheDocument();
+    expect(within(summary).getAllByText("2", { exact: true })).toHaveLength(2);
   });
 
-  it("writes normalized filters to route search and opens a clicked queue", async () => {
+  it("writes normalized filters and preserves native queue navigation", async () => {
     mockClient.request.mockImplementation(async (path: string) =>
       path === "/overview" ? { rates_mode: "detailed" } : mockPaginatedQueues,
     );
@@ -109,7 +125,12 @@ describe("QueueListPage", () => {
       useRegex: false,
     });
 
-    await userEvent.click(screen.getByText("my-queue"));
+    expect(await screen.findByRole("link", { name: "my-queue" })).toHaveAttribute(
+      "href",
+      "/queues/%2F/my-queue",
+    );
+
+    await userEvent.click(within(screen.getByRole("row", { name: /my-queue/ })).getByText("10"));
     expect(navigate).toHaveBeenLastCalledWith({
       to: "/queues/$vhost/$name",
       params: { vhost: "/", name: "my-queue" },

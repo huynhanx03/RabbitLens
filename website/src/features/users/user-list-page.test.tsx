@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
@@ -33,6 +33,10 @@ describe("UserListPage", () => {
 
     await waitFor(() => expect(screen.getByText("readonly")).toBeVisible());
     expect(screen.getByText("administrator")).toBeVisible();
+
+    const summary = screen.getByRole("group", { name: /At a glance|Tổng quan nhanh/ });
+    expect(within(summary).getByText("2", { exact: true })).toBeInTheDocument();
+    expect(within(summary).getAllByText("1", { exact: true })).toHaveLength(2);
 
     await userEvent.type(screen.getByRole("textbox", { name: "Filter by name" }), "read");
     await userEvent.click(screen.getByRole("button", { name: "Filter" }));

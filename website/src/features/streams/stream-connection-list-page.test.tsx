@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test/render";
@@ -49,7 +49,7 @@ describe("StreamConnectionListPage", () => {
 
     await waitFor(() => expect(screen.getByText("orders-writer")).toBeVisible());
     expect(screen.getByText("running")).toBeVisible();
-    expect(screen.getAllByText("TLS")).toHaveLength(2);
+    expect(within(screen.getByRole("table")).getAllByText("TLS")).toHaveLength(2);
 
     await userEvent.click(screen.getByText("orders-writer"));
     expect(navigate).toHaveBeenCalledWith({

@@ -37,6 +37,9 @@ describe("ChannelDetailPage", () => {
     expect(screen.getByRole("heading", { name: mockChannel.name })).toBeVisible();
     expect(screen.getByRole("region", { name: "Consumers" })).toHaveTextContent("2");
     expect(screen.getByRole("region", { name: "Properties" })).toBeVisible();
+    expect(
+      screen.getByText("RabbitMQ reports 2 consumers, but their details were not returned."),
+    ).toBeVisible();
     expect(screen.getAllByText("guest").length).toBeGreaterThan(0);
   });
 
